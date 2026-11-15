@@ -227,6 +227,13 @@ public class PlayerFunctions {
 		return InteractionHand.MAIN_HAND;
 	}
 
+	public static InteractionHand getHandHolding(Player player, ItemStack itemStack) {
+		if (itemStack == player.getOffhandItem()) {
+			return InteractionHand.OFF_HAND;
+		}
+		return InteractionHand.MAIN_HAND;
+	}
+
 	// Player Gear Functions
 	public static String getPlayerGearString(Player player) {
 		Level level = player.level();

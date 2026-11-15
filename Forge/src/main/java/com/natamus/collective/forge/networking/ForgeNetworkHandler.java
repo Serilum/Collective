@@ -75,9 +75,6 @@ public class ForgeNetworkHandler extends PacketRegistrationHandler {
 			if (channel.isRemotePresent(connection)) {
 				channel.send(new CommonPacketWrapper<>(message.container(), packet), connection);
 			}
-			else {
-				throw new RegistrationException(packet.getClass() + "{} packet not registered on the server, packets need to be registered on both sides!");
-			}
 		}
 	}
 
