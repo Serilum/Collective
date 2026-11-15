@@ -3,6 +3,8 @@ package com.natamus.collective.fabric.mixin;
 import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
 import com.natamus.collective.fabric.callbacks.CollectiveItemEvents;
 import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
+import com.natamus.collective.functions.PlayerFunctions;
+import com.natamus.collective.functions.TaskFunctions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
@@ -103,4 +106,20 @@ public class PlayerMixin {
 		}
 		return k;
 	}*/
+
+	@Inject(method = "itemAttackInteraction(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;postHurtEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;)V"))
+	public void Player_itemAttackInteraction(Entity entity, ItemStack attackingItemStack, DamageSource damageSource, boolean applyToTarget, CallbackInfo ci) {
+		if (!attackingItemStack.isDamageableItem() || (attackingItemStack.getMaxDamage() - attackingItemStack.getDamageValue()) >= 3) {
+			return;
+		}
+
+		Player player = (Player)(Object)this;
+		InteractionHand interactionHand = PlayerFunctions.getHandHolding(player, attackingItemStack);
+		ItemStack copy = attackingItemStack.copy();
+		TaskFunctions.enqueueCollectiveServerTask(player.level().getServer(), () -> {
+			if (attackingItemStack.isEmpty() && !copy.isEmpty()) {
+				CollectiveItemEvents.ON_ITEM_DESTROYED.invoker().onItemDestroyed(player, copy, interactionHand);
+			}
+		}, 0);
+	}
 }
