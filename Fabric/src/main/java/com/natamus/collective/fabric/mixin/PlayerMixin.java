@@ -3,6 +3,7 @@ package com.natamus.collective.fabric.mixin;
 import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
 import com.natamus.collective.fabric.callbacks.CollectiveItemEvents;
 import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
+import com.natamus.collective.functions.PlayerFunctions;
 import com.natamus.collective.functions.TaskFunctions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -103,4 +104,21 @@ public class PlayerMixin {
 		}
 		return k;
 	}*/
+
+	@Inject(method = "attack(Lnet/minecraft/world/entity/Entity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;postHurtEnemy(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/player/Player;)V"))
+	public void Player_attack_postHurtEnemy(Entity entity, CallbackInfo ci) {
+		Player player = (Player)(Object)this;
+		ItemStack attackingItemStack = player.getWeaponItem();
+		if (!attackingItemStack.isDamageableItem() || (attackingItemStack.getMaxDamage() - attackingItemStack.getDamageValue()) >= 3) {
+			return;
+		}
+
+		InteractionHand interactionHand = PlayerFunctions.getHandHolding(player, attackingItemStack);
+		ItemStack copy = attackingItemStack.copy();
+		TaskFunctions.enqueueCollectiveServerTask(player.level().getServer(), () -> {
+			if (attackingItemStack.isEmpty() && !copy.isEmpty()) {
+				CollectiveItemEvents.ON_ITEM_DESTROYED.invoker().onItemDestroyed(player, copy, interactionHand);
+			}
+		}, 0);
+	}
 }
