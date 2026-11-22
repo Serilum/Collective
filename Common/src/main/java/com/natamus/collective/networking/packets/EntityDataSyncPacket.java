@@ -19,7 +19,7 @@ public class EntityDataSyncPacket {
 
 	public EntityDataSyncPacket(int entityId, CompoundTag data) {
 		this.entityId = entityId;
-		this.data = data;
+		this.data = data.copy();
 	}
 
 	public static EntityDataSyncPacket decode(FriendlyByteBuf buf) {

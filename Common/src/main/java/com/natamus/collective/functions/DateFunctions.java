@@ -7,8 +7,8 @@ import java.util.Date;
 
 public class DateFunctions {
 	public static String ymdhisToReadable(String ymdhis) {
-		DateFormat ymdhisformat = new SimpleDateFormat("yyyyMMddhhmmss");
-		DateFormat readableformat = new SimpleDateFormat("yyyy/MM/dd, hh:mm:ss");
+		DateFormat ymdhisformat = new SimpleDateFormat("yyyyMMddHHmmss");
+		DateFormat readableformat = new SimpleDateFormat("yyyy/MM/dd, HH:mm:ss");
 		
 		try {
 			return readableformat.format(ymdhisformat.parse(ymdhis));
@@ -19,6 +19,6 @@ public class DateFunctions {
 	
 	public static String getNowInYmdhis() {
 		Date now = new Date();
-		return new SimpleDateFormat("yyyyMMddhhmmss").format(now);
+		return new SimpleDateFormat("yyyyMMddHHmmss").format(now);
 	}
 }
