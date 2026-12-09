@@ -237,6 +237,11 @@ public class DuskConfigFile {
 			readValue = ColourFunctions.getRgbString(colour);
 		}
 
+		boolean isPositionEntry = entry.isBounds() || entry.isCoordinates();
+		if (isPositionEntry && !entry.isValidPositionText(String.valueOf(readValue))) {
+			return false;
+		}
+
 		entry.setValue(readValue);
 		if (entry.hasRegistry()) {
 			entry.setIdList(entry.getIdList());

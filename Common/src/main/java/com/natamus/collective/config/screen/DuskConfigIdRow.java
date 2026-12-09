@@ -31,6 +31,7 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 	private final Button button;
 	private final AbstractWidget amountBox;
 	private final Button resetButton;
+	private List<String> detailLines = new ArrayList<>();
 
 	public DuskConfigIdRow(ItemStack icon, DuskConfigModIcons modIcon, TextureAtlasSprite effectSprite, String name, String id, int colour, Component buttonLabel, Button.OnPress onPress) {
 		this(icon, modIcon, effectSprite, name, id, colour, buttonLabel, onPress, null, null);
@@ -61,20 +62,46 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 		this.resetButton = resetButton;
 	}
 
+	public DuskConfigIdRow setDetailLines(List<String> detailLines) {
+		this.detailLines = detailLines;
+		return this;
+	}
+
+	private String getFirstLine() {
+		if (name.isEmpty()) {
+			return id;
+		}
+
+		return name;
+	}
+
+	private List<String> getSmallLines() {
+		if (!detailLines.isEmpty()) {
+			return detailLines;
+		}
+
+		return List.of(id);
+	}
+
+	private boolean hasSmallLines() {
+		return !detailLines.isEmpty() || !name.isEmpty();
+	}
+
 	@Override
 	public void render(@NotNull GuiGraphics guiGraphics, int index, int y, int x, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
 		int right = x + width - 4;
+		int widgetY = y + (height - 20) / 2;
 
 		if (!icon.isEmpty()) {
-			guiGraphics.renderItem(icon, x - 2, y + 2);
+			guiGraphics.renderItem(icon, x - 2, widgetY + 2);
 		}
 		else if (modIcon != null) {
 			RenderSystem.enableBlend();
-			guiGraphics.blit(modIcon.texture, x - 2, y + 2, 16, 16, 0, 0, modIcon.width, modIcon.height, modIcon.width, modIcon.height);
+			guiGraphics.blit(modIcon.texture, x - 2, widgetY + 2, 16, 16, 0, 0, modIcon.width, modIcon.height, modIcon.width, modIcon.height);
 			RenderSystem.disableBlend();
 		}
 		else if (effectSprite != null) {
-			guiGraphics.blit(x - 2, y + 2, 0, 16, 16, effectSprite);
+			guiGraphics.blit(x - 2, widgetY + 2, 0, 16, 16, effectSprite);
 		}
 
 		Font font = Minecraft.getInstance().font;
@@ -88,17 +115,20 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 		if (resetButton != null) {
 			labelWidth -= resetButton.getWidth() + 4;
 		}
-		if (name.isEmpty()) {
-			guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, id, labelWidth), x + 20, y + 6, colour);
+		if (!hasSmallLines()) {
+			guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, id, labelWidth), x + 20, widgetY + 6, colour);
 		}
 		else {
-			guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, name, labelWidth), x + 20, y + 1, colour);
+			guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, getFirstLine(), labelWidth), x + 20, y + 1, colour);
 
-			guiGraphics.pose().pushPose();
-			guiGraphics.pose().translate(x + 23, y + 12, 0);
-			guiGraphics.pose().scale(0.75F, 0.75F, 1F);
-			guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, id, (int) (labelWidth / 0.75F)), 0, 0, 0xFF909090);
-			guiGraphics.pose().popPose();
+			List<String> smallLines = getSmallLines();
+			for (int i = 0; i < smallLines.size(); i++) {
+				guiGraphics.pose().pushPose();
+				guiGraphics.pose().translate(x + 23, y + 12 + i * 8, 0);
+				guiGraphics.pose().scale(0.75F, 0.75F, 1F);
+				guiGraphics.drawString(font, DuskConfigRow.fitLabel(font, smallLines.get(i), (int) (labelWidth / 0.75F)), 0, 0, 0xFF909090);
+				guiGraphics.pose().popPose();
+			}
 		}
 
 		boolean isMouseOverLabel = hovered && mouseX >= x + 20 && mouseX < x + 20 + labelWidth;
@@ -110,7 +140,7 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 		int amountBoxRight = right;
 		if (button != null) {
 			button.setX(right - 24);
-			button.setY(y);
+			button.setY(widgetY);
 			button.render(guiGraphics, mouseX, mouseY, partialTick);
 			amountBoxRight = right - 24;
 		}
@@ -118,14 +148,14 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 		int resetButtonRight = amountBoxRight;
 		if (amountBox != null) {
 			amountBox.setX(amountBoxRight - 4 - amountBox.getWidth());
-			amountBox.setY(y);
+			amountBox.setY(widgetY);
 			amountBox.render(guiGraphics, mouseX, mouseY, partialTick);
 			resetButtonRight = amountBox.getX();
 		}
 
 		if (resetButton != null) {
 			resetButton.setX(resetButtonRight - 4 - resetButton.getWidth());
-			resetButton.setY(y);
+			resetButton.setY(widgetY);
 			resetButton.render(guiGraphics, mouseX, mouseY, partialTick);
 		}
 	}
@@ -145,10 +175,20 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 	}
 
 	private boolean isLabelShortened(Font font, int labelWidth) {
-		if (name.isEmpty()) {
+		if (!hasSmallLines()) {
 			return font.width(id) > labelWidth;
 		}
-		return font.width(name) > labelWidth || font.width(id) * 0.75F > labelWidth;
+		if (font.width(getFirstLine()) > labelWidth) {
+			return true;
+		}
+
+		for (String smallLine : getSmallLines()) {
+			if (font.width(smallLine) * 0.75F > labelWidth) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private List<FormattedCharSequence> getFullLabelLines() {
@@ -157,6 +197,10 @@ public class DuskConfigIdRow extends ContainerObjectSelectionList.Entry<DuskConf
 			fullLabelLines.add(Component.literal(name).getVisualOrderText());
 		}
 		fullLabelLines.add(Component.literal(id).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+		for (String detailLine : detailLines) {
+			fullLabelLines.add(Component.literal(detailLine).getVisualOrderText());
+		}
+
 		return fullLabelLines;
 	}
 
