@@ -10,7 +10,10 @@ import com.natamus.collective.config.DuskConfigMigration;
 import com.natamus.collective.config.DuskConfigMod;
 import com.natamus.collective.config.DuskConfigModToggles;
 import com.natamus.collective.objects.IdAmount;
+import com.natamus.collective.objects.IdBounds;
+import com.natamus.collective.objects.IdCoordinates;
 import com.natamus.collective.services.Services;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 
 import java.io.File;
@@ -283,6 +286,62 @@ public class ConfigFunctions {
 			}
 		}
 		return idAmounts;
+	}
+
+	public static IdBounds getBounds(String boundsValue) {
+		return new IdBounds(boundsValue);
+	}
+
+	public static HashMap<String, IdBounds> getIdBounds(String idList) {
+		HashMap<String, IdBounds> boundsPerId = new HashMap<>();
+
+		for (String rawEntry : idList.split(",")) {
+			if (!IdBounds.isValidBoundsText(DuskConfigEntry.getPositionText(rawEntry))) {
+				continue;
+			}
+
+			IdBounds idBounds = new IdBounds(rawEntry);
+			if (!idBounds.id.isEmpty()) {
+				boundsPerId.put(idBounds.id, idBounds);
+			}
+		}
+
+		return boundsPerId;
+	}
+
+	public static HashMap<String, Integer> getIdColours(String idList) {
+		HashMap<String, Integer> coloursPerId = new HashMap<>();
+
+		for (String rawEntry : idList.split(",")) {
+			if (!rawEntry.contains("=")) {
+				continue;
+			}
+
+			String id = DuskConfigEntry.getPositionEntryId(rawEntry);
+			int colour = ColourFunctions.getRgbColourFromParts(DuskConfigEntry.getPositionText(rawEntry));
+			if (!id.isEmpty() && colour != -1) {
+				coloursPerId.put(id, colour);
+			}
+		}
+
+		return coloursPerId;
+	}
+
+	public static BlockPos getCoordinates(String coordinatesValue) {
+		return new IdCoordinates(coordinatesValue).pos;
+	}
+
+	public static HashMap<String, BlockPos> getIdCoordinates(String idList) {
+		HashMap<String, BlockPos> coordinatesPerId = new HashMap<>();
+
+		for (String rawEntry : idList.split(",")) {
+			IdCoordinates idCoordinates = new IdCoordinates(rawEntry);
+			if (!idCoordinates.id.isEmpty()) {
+				coordinatesPerId.put(idCoordinates.id, idCoordinates.pos);
+			}
+		}
+
+		return coordinatesPerId;
 	}
 
 	public static List<String> getEnabledOrderKeys(String orderValue) {

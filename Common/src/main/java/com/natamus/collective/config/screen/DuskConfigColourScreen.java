@@ -12,12 +12,13 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.function.IntConsumer;
 
 public class DuskConfigColourScreen extends DuskConfigBaseScreen {
 	private static final int areaSize = 120;
 
 	private final Screen parent;
-	private final DuskConfigEntry entry;
+	private final IntConsumer onDone;
 	private final int originalColour;
 	private int colour;
 	private float hue;
@@ -33,11 +34,14 @@ public class DuskConfigColourScreen extends DuskConfigBaseScreen {
 	private boolean updatingBoxes = false;
 
 	public DuskConfigColourScreen(Screen parent, DuskConfigEntry entry) {
-		super(Component.literal(entry.getDisplayName()));
+		this(parent, Component.literal(entry.getDisplayName()), entry.getRgbColour(), pickedColour -> entry.setValue(ColourFunctions.getRgbString(pickedColour)));
+	}
+	public DuskConfigColourScreen(Screen parent, Component title, int startColour, IntConsumer onDone) {
+		super(title);
 		this.parent = parent;
-		this.entry = entry;
+		this.onDone = onDone;
 
-		int entryColour = entry.getRgbColour();
+		int entryColour = startColour;
 		if (entryColour == -1) {
 			entryColour = 0xFFFFFF;
 		}
@@ -83,7 +87,7 @@ public class DuskConfigColourScreen extends DuskConfigBaseScreen {
 
 		addCancelButton(this.width / 2 - 154, this.height - 28);
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
-			entry.setValue(ColourFunctions.getRgbString(colour));
+			onDone.accept(colour);
 			onClose();
 		}).pos(this.width / 2 + 4, this.height - 28).size(150, 20).build());
 	}
