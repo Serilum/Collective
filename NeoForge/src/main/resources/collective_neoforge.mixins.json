@@ -19,6 +19,7 @@
   ],
   "client": [
     "ChildContainerInvoker",
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
     "ClientPacketListenerMixin",
     "ConditionalItemModelPropertiesMixin",

@@ -291,6 +291,9 @@
   "collective.entityinformation.message.giveninformationstick": "You have been given The Information Stick!",
   "collective.entityinformation.message.msg": "---- %s:",
 
+  "_comment_modname_extendedcreativeinventory": "Extended Creative Inventory",
+  "collective.extendedcreativeinventory.itemgroup.extended": "Extended",
+
   "_comment_modname_fullbrightnesstoggle": "Full Brightness Toggle",
   "collective.fullbrightnesstoggle.key.togglebrightness": "Toggle Full Brightness",
 

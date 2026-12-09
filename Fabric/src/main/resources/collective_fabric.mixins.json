@@ -46,6 +46,7 @@
   "client": [
     "ChatListenerMixin",
     "ChildContainerInvoker",
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
