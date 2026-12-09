@@ -5,6 +5,7 @@ import com.natamus.collective.config.DuskConfigCustomFileEntry;
 import com.natamus.collective.config.DuskConfigEntry;
 import com.natamus.collective.config.DuskConfigModToggles;
 import com.natamus.collective.config.DuskConfigValueEntry;
+import com.natamus.collective.functions.ColourFunctions;
 import com.natamus.collective.functions.ConfigFunctions;
 import com.natamus.collective.functions.StringFunctions;
 import com.natamus.collective.objects.IdAmount;
@@ -127,7 +128,7 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 			availableScroll = availableList.scrollAmount();
 		}
 
-		selectedList = this.addWidget(new DuskConfigIdList(this.minecraft, 10, 58, listWidth, listHeight));
+		selectedList = this.addWidget(new DuskConfigIdList(this.minecraft, 10, 58, listWidth, listHeight, getSelectedRowHeight()));
 		availableList = this.addWidget(new DuskConfigIdList(this.minecraft, this.width / 2 + 5, 58, listWidth, listHeight));
 
 		int searchWidth = listWidth;
@@ -155,11 +156,19 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 			selectedScroll = selectedList.scrollAmount();
 		}
 
-		selectedList = this.addWidget(new DuskConfigIdList(this.minecraft, 10, 58, listWidth, listHeight));
+		selectedList = this.addWidget(new DuskConfigIdList(this.minecraft, 10, 58, listWidth, listHeight, getSelectedRowHeight()));
 		addSearchBox(this.width - 210, 200, selectedList);
 
 		refreshLists();
 		selectedList.setScrollAmount(selectedScroll);
+	}
+
+	private int getSelectedRowHeight() {
+		if (entry.hasIdPositions() && entry.bounds) {
+			return 32;
+		}
+
+		return 24;
 	}
 
 	private void addSearchBox(int x, int width, DuskConfigIdList searchedList) {
@@ -238,12 +247,18 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 
 			AbstractWidget valueWidget = createValueWidget(id, selectedEntry);
 			Button resetButton = createResetButton(id, selectedEntry);
+			DuskConfigIdRow selectedRow;
 			if (isFixedList()) {
-				selectedRows.add(new DuskConfigIdRow(getIcon(id), getModIcon(id), getEffectSprite(id), getName(id), id, colour, valueWidget, resetButton));
+				selectedRow = new DuskConfigIdRow(getIcon(id), getModIcon(id), getEffectSprite(id), getName(id), id, colour, valueWidget, resetButton);
 			}
 			else {
-				selectedRows.add(new DuskConfigIdRow(getIcon(id), getModIcon(id), getEffectSprite(id), getName(id), id, colour, getRemoveLabel(id), button -> pressRemove(id), valueWidget, resetButton));
+				selectedRow = new DuskConfigIdRow(getIcon(id), getModIcon(id), getEffectSprite(id), getName(id), id, colour, getRemoveLabel(id), button -> pressRemove(id), valueWidget, resetButton);
 			}
+
+			if (entry.hasIdPositions()) {
+				selectedRow.setDetailLines(DuskConfigPositionScreen.getPositionLines(entry.bounds, DuskConfigEntry.getPositionText(selectedEntry)));
+			}
+			selectedRows.add(selectedRow);
 		}
 		selectedList.setRows(selectedRows);
 
@@ -284,6 +299,12 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 	private String getDefaultValueText(String defaultEntry) {
 		if (entry.isIdMap()) {
 			return getMapValues(defaultEntry);
+		}
+		if (entry.hasIdPositions()) {
+			return getPositionLabel(defaultEntry).getString();
+		}
+		if (entry.hasIdColours()) {
+			return ColourFunctions.getRgbString(getIdColour(defaultEntry)).replace(",", ", ");
 		}
 		return getAmountText(defaultEntry);
 	}
@@ -341,7 +362,55 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 		if (entry.hasIdNumbers()) {
 			return createAmountBox(id, selectedEntry);
 		}
+		if (entry.hasIdPositions()) {
+			return createPositionButton(id, selectedEntry);
+		}
+		if (entry.hasIdColours()) {
+			return createIdColourButton(id, selectedEntry);
+		}
 		return null;
+	}
+
+	private Button createIdColourButton(String id, String selectedEntry) {
+		int colour = getIdColour(selectedEntry);
+		Component title = Component.literal(getDisplayName(id));
+
+		Button colourButton = new DuskConfigButton(0, 0, 40, 20, Component.literal("■■■").withStyle(style -> style.withColor(colour)), button -> {
+			this.minecraft.gui.setScreen(new DuskConfigColourScreen(this, title, colour, pickedColour -> setIdPart(id, ColourFunctions.getRgbPartsText(pickedColour))));
+		});
+		colourButton.setTooltip(Tooltip.create(Component.literal(ColourFunctions.getRgbString(colour).replace(",", ", "))));
+		return colourButton;
+	}
+
+	private int getIdColour(String selectedEntry) {
+		int colour = ColourFunctions.getRgbColourFromParts(DuskConfigEntry.getPositionText(selectedEntry));
+		if (colour == -1) {
+			return 0xFFFFFF;
+		}
+
+		return colour;
+	}
+
+	private Button createPositionButton(String id, String selectedEntry) {
+		String positionText = DuskConfigEntry.getPositionText(selectedEntry);
+		Component title = Component.literal(getDisplayName(id));
+
+		return new DuskConfigButton(0, 0, 40, 20, Component.translatable("selectWorld.edit"), button -> {
+			this.minecraft.gui.setScreen(new DuskConfigPositionScreen(this, title, entry.bounds, positionText, newPositionText -> setIdPart(id, newPositionText)));
+		});
+	}
+
+	private Component getPositionLabel(String selectedEntry) {
+		return DuskConfigPositionScreen.getPositionLabel(entry.bounds, DuskConfigEntry.getPositionText(selectedEntry));
+	}
+
+	private void setIdPart(String id, String partText) {
+		for (int i = 0; i < selectedIds.size(); i++) {
+			if (getEntryId(selectedIds.get(i)).equalsIgnoreCase(id)) {
+				selectedIds.set(i, id + "=" + partText);
+				return;
+			}
+		}
 	}
 
 	private Button createChatColourButton(String id, String selectedEntry) {
@@ -507,6 +576,9 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 		if (entry.isIdMap()) {
 			return StringFunctions.getTextBefore(selectedEntry, ";").strip();
 		}
+		if (entry.hasIdPartValues()) {
+			return DuskConfigEntry.getPositionEntryId(selectedEntry);
+		}
 		if (!entry.hasIdNumbers()) {
 			return selectedEntry;
 		}
@@ -623,6 +695,12 @@ public class DuskConfigRegistryScreen extends DuskConfigBaseScreen {
 		}
 		else if (entry.hasIdNumbers()) {
 			selectedIds.add(new IdAmount(id).toEntry());
+		}
+		else if (entry.hasIdPositions()) {
+			selectedIds.add(id + "=" + entry.getDefaultPositionText());
+		}
+		else if (entry.hasIdColours()) {
+			selectedIds.add(id + "=" + ColourFunctions.getRgbPartsText(0xFFFFFF));
 		}
 		else {
 			selectedIds.add(id);

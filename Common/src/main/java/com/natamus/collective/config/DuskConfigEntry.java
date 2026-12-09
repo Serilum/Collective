@@ -2,6 +2,8 @@ package com.natamus.collective.config;
 
 import com.natamus.collective.functions.ColourFunctions;
 import com.natamus.collective.functions.StringFunctions;
+import com.natamus.collective.objects.IdBounds;
+import com.natamus.collective.objects.IdCoordinates;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
@@ -25,6 +27,8 @@ public class DuskConfigEntry {
 	public final boolean sync;
 	public final boolean idValues;
 	public final boolean multiline;
+	public final boolean bounds;
+	public final boolean coordinates;
 	private final String name;
 	private final String displayName;
 	private final Class<?> type;
@@ -55,6 +59,8 @@ public class DuskConfigEntry {
 		this.sync = entry.sync();
 		this.idValues = false;
 		this.multiline = false;
+		this.bounds = entry.bounds();
+		this.coordinates = entry.coordinates();
 		this.rgb = entry.rgb();
 
 		if (type.isEnum()) {
@@ -88,6 +94,8 @@ public class DuskConfigEntry {
 		this.sync = false;
 		this.idValues = false;
 		this.multiline = false;
+		this.bounds = false;
+		this.coordinates = false;
 		this.rgb = false;
 	}
 
@@ -114,6 +122,8 @@ public class DuskConfigEntry {
 		this.sync = false;
 		this.idValues = idValues;
 		this.multiline = false;
+		this.bounds = false;
+		this.coordinates = false;
 		this.rgb = false;
 	}
 
@@ -138,11 +148,69 @@ public class DuskConfigEntry {
 		this.sync = false;
 		this.idValues = idValues;
 		this.multiline = multiline;
+		this.bounds = false;
+		this.coordinates = false;
 		this.rgb = false;
 	}
 
 	public boolean hasIdNumbers() {
 		return amounts || weights || idValues;
+	}
+
+	public boolean hasIdPositions() {
+		return (bounds || coordinates) && hasRegistry();
+	}
+
+	public boolean hasIdColours() {
+		return rgb && hasRegistry();
+	}
+
+	public boolean hasIdPartValues() {
+		return hasIdPositions() || hasIdColours();
+	}
+
+	public boolean isValidIdPartText(String partText) {
+		if (hasIdColours()) {
+			return ColourFunctions.getRgbColourFromParts(partText) != -1;
+		}
+
+		return isValidPositionText(partText);
+	}
+
+	public boolean isBounds() {
+		return bounds && type == String.class && registry.isEmpty();
+	}
+
+	public boolean isCoordinates() {
+		return coordinates && type == String.class && registry.isEmpty();
+	}
+
+	public boolean isValidPositionText(String positionText) {
+		if (bounds) {
+			return IdBounds.isValidBoundsText(positionText);
+		}
+
+		return IdCoordinates.isValidCoordinatesText(positionText);
+	}
+
+	public String getDefaultPositionText() {
+		if (bounds) {
+			return "*|*|*|*";
+		}
+
+		return "0|0|0";
+	}
+
+	public static String getPositionEntryId(String listEntry) {
+		return StringFunctions.getTextBefore(listEntry, "=").strip();
+	}
+
+	public static String getPositionText(String listEntry) {
+		if (!listEntry.contains("=")) {
+			return listEntry.strip();
+		}
+
+		return StringFunctions.getTextAfterLast(listEntry, "=").strip();
 	}
 
 	public boolean hasChatColourValues() {
@@ -191,6 +259,15 @@ public class DuskConfigEntry {
 		if (hasOrder()) {
 			comment.add("order of: " + String.join(", ", orderKeys) + ", a '-' in front turns one off");
 		}
+		if (bounds) {
+			comment.add("format: lowestX|lowestZ|highestX|highestZ, '*' for no limit");
+		}
+		else if (coordinates) {
+			comment.add("format: x|y|z");
+		}
+		else if (hasIdColours()) {
+			comment.add("format: red|green|blue, 0 to 255");
+		}
 		return String.join(" ", comment);
 	}
 
@@ -235,7 +312,7 @@ public class DuskConfigEntry {
 	}
 
 	public boolean isText() {
-		return type == String.class && !hasOptions() && !hasOrder() && !hasRegistry() && !isRgb() && !multiline;
+		return type == String.class && !hasOptions() && !hasOrder() && !hasRegistry() && !isRgb() && !multiline && !bounds && !coordinates;
 	}
 
 	public boolean isList() {
@@ -247,7 +324,7 @@ public class DuskConfigEntry {
 	}
 
 	public boolean isRgb() {
-		return rgb && type == String.class;
+		return rgb && type == String.class && registry.isEmpty();
 	}
 
 	public boolean hasRegistry() {
@@ -448,6 +525,15 @@ public class DuskConfigEntry {
 		if (hasOrder()) {
 			setValue(text);
 			setOrderList(getOrderList());
+			return true;
+		}
+
+		if (isBounds() || isCoordinates()) {
+			if (!isValidPositionText(text)) {
+				return false;
+			}
+
+			setValue(text.strip().replaceAll("\\s*\\|\\s*", IdBounds.separator));
 			return true;
 		}
 

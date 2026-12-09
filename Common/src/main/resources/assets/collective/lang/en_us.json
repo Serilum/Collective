@@ -56,6 +56,7 @@
   "collective.collective.gui.max": "max",
   "collective.collective.gui.min": "min",
   "collective.collective.gui.new": "New",
+  "collective.collective.gui.nolimit": "No limit",
   "collective.collective.gui.old": "Old",
   "collective.collective.gui.serverconfig": "Server config",
   "collective.collective.gui.serverconfigtitle": "%s Server Config",
@@ -64,6 +65,7 @@
   "collective.collective.gui.suggested": "Suggested",
   "collective.collective.gui.support": "Support me",
   "collective.collective.gui.tooltips": "Config tooltips: %s",
+  "collective.collective.gui.usemyposition": "Use my position",
   "collective.collective.gui.value": "Value",
   "collective.collective.gui.weight": "Weight",
   "collective.collective.gui.weightshare": "%s%% of the picks",
@@ -815,5 +817,10 @@
   "item.voidvanguards.orbital_transponder.leaveStation": "You leave the station, and materialize back on the planet.",
   "item.voidvanguards.orbital_transponder.lore": "A beacon that locks onto the Vanguard Station.",
   "item.voidvanguards.orbital_transponder.useSuccess": "You successfully beam on to the Vanguard Station.",
-  "item.voidvanguards.orbital_transponder.useUnable": "You are unable to get a signal."
+  "item.voidvanguards.orbital_transponder.useUnable": "You are unable to get a signal.",
+
+  "_comment_modname_worldborder": "World Border",
+  "collective.worldborder.message.near": "You're getting close to the world border!",
+  "collective.worldborder.message.hit": "You've hit the world border, and were teleported inside!",
+  "collective.worldborder.message.loop": "You've hit the world border, and have looped around the world!"
 }

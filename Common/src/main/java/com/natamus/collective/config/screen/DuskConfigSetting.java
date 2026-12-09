@@ -36,7 +36,7 @@ public class DuskConfigSetting {
 			valueWidth -= 25;
 		}
 
-		if (entry.hasRegistry() || entry.hasOrder() || entry.isRgb() || entry.isList() || entry.multiline) {
+		if (entry.hasRegistry() || entry.hasOrder() || entry.isRgb() || entry.isList() || entry.multiline || entry.isBounds() || entry.isCoordinates()) {
 			valueWidget = new DuskConfigButton(valueX, 0, valueWidth, 20, getButtonLabel(), button -> openValueScreen());
 		}
 		else if (entry.isChatColour()) {
@@ -84,6 +84,10 @@ public class DuskConfigSetting {
 
 		if (entry.hasOrder()) {
 			return getOrderLabel();
+		}
+
+		if (entry.isBounds() || entry.isCoordinates()) {
+			return DuskConfigPositionScreen.getPositionLabel(entry.bounds, entry.getText());
 		}
 
 		if (entry.isList()) {
@@ -152,6 +156,10 @@ public class DuskConfigSetting {
 		}
 		else if (entry.isList() || entry.multiline) {
 			Minecraft.getInstance().gui.setScreen(new DuskConfigTextScreen(screen, entry));
+		}
+		else if (entry.isBounds() || entry.isCoordinates()) {
+			Component title = Component.literal(entry.getDisplayName());
+			Minecraft.getInstance().gui.setScreen(new DuskConfigPositionScreen(screen, title, entry.bounds, entry.getText(), entry::setValue));
 		}
 		else {
 			Minecraft.getInstance().gui.setScreen(new DuskConfigColourScreen(screen, entry));
