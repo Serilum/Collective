@@ -46,7 +46,9 @@
   "client": [
     "ChatListenerMixin",
     "ChildContainerInvoker",
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
+    "I18nInvoker",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "ConditionalItemModelPropertiesMixin",

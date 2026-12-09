@@ -19,7 +19,9 @@
   ],
   "client": [
     "ChildContainerInvoker",
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
+    "I18nInvoker",
     "ClientPacketListenerMixin",
     "ConditionalItemModelPropertiesMixin",
     "CreateWorldScreenMixin",
