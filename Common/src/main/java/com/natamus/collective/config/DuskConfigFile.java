@@ -241,6 +241,9 @@ public class DuskConfigFile {
 		if (entry.hasRegistry()) {
 			entry.setIdList(entry.getIdList());
 		}
+		if (entry.hasOrder()) {
+			entry.setOrderList(entry.getOrderList());
+		}
 		return true;
 	}
 }

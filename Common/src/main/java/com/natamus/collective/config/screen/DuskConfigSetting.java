@@ -36,7 +36,7 @@ public class DuskConfigSetting {
 			valueWidth -= 25;
 		}
 
-		if (entry.hasRegistry() || entry.isRgb() || entry.isList() || entry.multiline) {
+		if (entry.hasRegistry() || entry.hasOrder() || entry.isRgb() || entry.isList() || entry.multiline) {
 			valueWidget = new DuskConfigButton(valueX, 0, valueWidth, 20, getButtonLabel(), button -> openValueScreen());
 		}
 		else if (entry.isChatColour()) {
@@ -82,6 +82,10 @@ public class DuskConfigSetting {
 			return DuskConfigRegistryIds.getAmountLabel(entry.registry, idList.size());
 		}
 
+		if (entry.hasOrder()) {
+			return getOrderLabel();
+		}
+
 		if (entry.isList()) {
 			if (entry.getText().isEmpty()) {
 				return Component.translatable("gui.none").withStyle(ChatFormatting.GRAY);
@@ -115,6 +119,22 @@ public class DuskConfigSetting {
 		return Component.translatable("gui.no").withStyle(ChatFormatting.RED);
 	}
 
+	private Component getOrderLabel() {
+		List<String> enabledLabels = new ArrayList<>();
+
+		for (String orderPart : entry.getOrderList()) {
+			if (DuskConfigEntry.isOrderPartEnabled(orderPart)) {
+				enabledLabels.add(DuskConfigEntry.getOrderKeyLabel(orderPart));
+			}
+		}
+
+		if (enabledLabels.isEmpty()) {
+			return Component.translatable("gui.none").withStyle(ChatFormatting.GRAY);
+		}
+
+		return Component.literal(String.join(" > ", enabledLabels));
+	}
+
 	private String getSingleIdLabel(String id) {
 		String name = DuskConfigRegistryIds.getName(entry.registry, id);
 		if (name.isEmpty()) {
@@ -126,6 +146,9 @@ public class DuskConfigSetting {
 	private void openValueScreen() {
 		if (entry.hasRegistry()) {
 			Minecraft.getInstance().setScreen(new DuskConfigRegistryScreen(screen, entry));
+		}
+		else if (entry.hasOrder()) {
+			Minecraft.getInstance().setScreen(new DuskConfigOrderScreen(screen, entry));
 		}
 		else if (entry.isList() || entry.multiline) {
 			Minecraft.getInstance().setScreen(new DuskConfigTextScreen(screen, entry));

@@ -16,6 +16,7 @@ public class DuskConfigEntry {
 	public final Field field;
 	public final List<String> description;
 	public final List<String> options = new ArrayList<>();
+	public final List<String> orderKeys = new ArrayList<>();
 	public final String registry;
 	public final String filter;
 	public final boolean single;
@@ -64,6 +65,8 @@ public class DuskConfigEntry {
 		else {
 			options.addAll(List.of(entry.options()));
 		}
+
+		orderKeys.addAll(List.of(entry.order()));
 	}
 
 	public DuskConfigEntry(String name, List<String> description, boolean defaultValue) {
@@ -185,6 +188,9 @@ public class DuskConfigEntry {
 		if (hasOptions()) {
 			comment.add("options: " + String.join(", ", options));
 		}
+		if (hasOrder()) {
+			comment.add("order of: " + String.join(", ", orderKeys) + ", a '-' in front turns one off");
+		}
 		return String.join(" ", comment);
 	}
 
@@ -229,7 +235,7 @@ public class DuskConfigEntry {
 	}
 
 	public boolean isText() {
-		return type == String.class && !hasOptions() && !hasRegistry() && !isRgb() && !multiline;
+		return type == String.class && !hasOptions() && !hasOrder() && !hasRegistry() && !isRgb() && !multiline;
 	}
 
 	public boolean isList() {
@@ -254,6 +260,55 @@ public class DuskConfigEntry {
 
 	public boolean hasOptions() {
 		return !options.isEmpty();
+	}
+
+	public boolean hasOrder() {
+		return !orderKeys.isEmpty() && type == String.class;
+	}
+
+	public List<String> getOrderList() {
+		List<String> orderList = new ArrayList<>();
+		List<String> placedKeys = new ArrayList<>();
+
+		for (String part : splitList(String.valueOf(getValue()))) {
+			String key = getOrderKey(part);
+			if (orderKeys.contains(key) && !placedKeys.contains(key)) {
+				placedKeys.add(key);
+				orderList.add(getOrderPart(key, isOrderPartEnabled(part)));
+			}
+		}
+
+		for (String key : orderKeys) {
+			if (!placedKeys.contains(key)) {
+				orderList.add(key);
+			}
+		}
+
+		return orderList;
+	}
+
+	public void setOrderList(List<String> orderList) {
+		setValue(String.join(",", orderList));
+	}
+
+	public static String getOrderKey(String orderPart) {
+		return orderPart.strip().replaceFirst("^-", "").strip().toLowerCase(Locale.ROOT);
+	}
+
+	public static boolean isOrderPartEnabled(String orderPart) {
+		return !orderPart.strip().startsWith("-");
+	}
+
+	public static String getOrderPart(String key, boolean enabled) {
+		if (enabled) {
+			return key;
+		}
+
+		return "-" + key;
+	}
+
+	public static String getOrderKeyLabel(String key) {
+		return StringFunctions.capitalizeEveryWord(key.replace("_", " "));
 	}
 
 	public String getMinText() {
@@ -387,6 +442,12 @@ public class DuskConfigEntry {
 			}
 
 			setValue(ColourFunctions.getRgbString(colour));
+			return true;
+		}
+
+		if (hasOrder()) {
+			setValue(text);
+			setOrderList(getOrderList());
 			return true;
 		}
 

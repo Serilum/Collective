@@ -285,6 +285,19 @@ public class ConfigFunctions {
 		return idAmounts;
 	}
 
+	public static List<String> getEnabledOrderKeys(String orderValue) {
+		List<String> enabledKeys = new ArrayList<>();
+
+		for (String rawKey : orderValue.split(",")) {
+			String key = rawKey.strip().toLowerCase(Locale.ROOT);
+			if (!key.isEmpty() && !key.startsWith("-")) {
+				enabledKeys.add(key);
+			}
+		}
+
+		return enabledKeys;
+	}
+
 	public static HashMap<String, Boolean> getBundleModToggles(Path gameConfigDirectory) {
 		HashMap<String, Boolean> toggles = new HashMap<>();
 
