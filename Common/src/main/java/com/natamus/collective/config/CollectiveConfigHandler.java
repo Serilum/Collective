@@ -18,6 +18,7 @@ public class CollectiveConfigHandler extends DuskConfig {
 	@Entry public static boolean commandsAskForConfirmation = true;
 
 	@Entry public static boolean downloadNonEnglishTranslations = true;
+	@Entry public static boolean downloadMissingEnglishTranslations = true;
 	@Entry public static boolean pushTranslationResourcePack = false;
 	@Entry public static boolean requireTranslationResourcePack = true;
 	@Entry public static String serverLanguage = "en_us";
@@ -48,6 +49,9 @@ public class CollectiveConfigHandler extends DuskConfig {
 
 		configMetaData.put("downloadNonEnglishTranslations", Arrays.asList(
 				"Whether Collective should attempt to download translations if the client language is set to something other than English. Uses files from https://github.com/Serilum/.translations, downloaded via https://translations.serilum.com/. Hosted via CloudFlare Pages."
+		));
+		configMetaData.put("downloadMissingEnglishTranslations", Arrays.asList(
+				"Whether Collective downloads English text that a newer Serilum mod uses but this Collective version doesn't include yet."
 		));
 		configMetaData.put("pushTranslationResourcePack", Arrays.asList(
 				"On a server, sends connecting players without Collective a resource pack so custom item names from server-side Serilum mods show up in their own language. Off by default; without it they see the server language instead (see serverLanguage)."
