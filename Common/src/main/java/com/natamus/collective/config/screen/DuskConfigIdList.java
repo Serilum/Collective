@@ -7,7 +7,10 @@ import java.util.List;
 
 public class DuskConfigIdList extends ContainerObjectSelectionList<DuskConfigIdRow> {
 	public DuskConfigIdList(Minecraft minecraft, int x, int y, int width, int height) {
-		super(minecraft, width, height, y, y + height, 24);
+		this(minecraft, x, y, width, height, 24);
+	}
+	public DuskConfigIdList(Minecraft minecraft, int x, int y, int width, int height, int rowHeight) {
+		super(minecraft, width, height, y, y + height, rowHeight);
 		this.centerListVertically = false;
 		this.setLeftPos(x);
 		this.setRenderTopAndBottom(false);

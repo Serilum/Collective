@@ -1,5 +1,6 @@
 package com.natamus.collective.config;
 
+import com.google.gson.JsonObject;
 import com.natamus.collective.config.screen.DuskConfigEditScreen;
 import com.natamus.collective.globalcallbacks.ConfigCallback;
 import net.minecraft.client.gui.screens.Screen;
@@ -8,6 +9,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.util.function.Predicate;
 
 // Originally based on MidnightLib's config by TeamMidnightDust and Motschen (MIT): https://github.com/TeamMidnightDust/MidnightLib
 public abstract class DuskConfig {
@@ -26,6 +28,12 @@ public abstract class DuskConfig {
 		boolean weights() default false;
 		boolean sync() default false;
 		boolean fixed() default false;
+		boolean bounds() default false;
+		boolean coordinates() default false;
+	}
+
+	public static void addOldSettingsMerger(String modid, Predicate<JsonObject> merger) {
+		DuskConfigMigration.addOldSettingsMerger(modid, merger);
 	}
 
 	public static void init(String name, String modid, Class<?> configClass) {

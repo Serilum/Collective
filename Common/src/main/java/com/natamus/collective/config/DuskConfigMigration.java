@@ -18,9 +18,17 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class DuskConfigMigration {
 	private static final Gson gson = new GsonBuilder().disableHtmlEscaping().create();
+	private static final Map<String, List<Predicate<JsonObject>>> oldSettingsMergers = new ConcurrentHashMap<>();
+
+	public static void addOldSettingsMerger(String modid, Predicate<JsonObject> merger) {
+		oldSettingsMergers.computeIfAbsent(modid, ignored -> new ArrayList<>()).add(merger);
+	}
 
 	public static void moveToSerilumConfigDirectory(String modid) {
 		moveToSerilumConfigDirectory(DataFunctions.getGameConfigDirectoryPath(), modid);
@@ -89,6 +97,12 @@ public class DuskConfigMigration {
 
 			json.addProperty(name, mergedValue);
 			added = true;
+		}
+
+		for (Predicate<JsonObject> merger : oldSettingsMergers.getOrDefault(configMod.modid, List.of())) {
+			if (merger.test(json)) {
+				added = true;
+			}
 		}
 		return added;
 	}

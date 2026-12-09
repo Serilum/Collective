@@ -11,6 +11,7 @@ import com.natamus.collective.config.DuskConfigSync;
 import com.natamus.collective.functions.MessageFunctions;
 import com.natamus.collective.globalcallbacks.ConfigCallback;
 import com.natamus.collective.objects.IdAmount;
+import com.natamus.collective.objects.IdBounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -159,6 +160,15 @@ public class CommandCollectiveConfig {
 			}
 			newId = idAmount.toEntry();
 		}
+		else if (entry.hasIdPartValues()) {
+			newId = getIdPartEntry(newId);
+			String positionText = DuskConfigEntry.getPositionText(newId);
+			if (!newId.contains("=") || !entry.isValidIdPartText(positionText)) {
+				MessageFunctions.sendTranslatableMessage(source, "collective.collective.message.configinvalid", ChatFormatting.RED, id.strip());
+				return 0;
+			}
+			newId = DuskConfigEntry.getPositionEntryId(newId) + "=" + IdBounds.joinParts(List.of(IdBounds.splitParts(positionText)));
+		}
 
 		List<String> idList = entry.getIdList();
 		if (getIdIndex(entry, idList, newId) != -1) {
@@ -244,7 +254,19 @@ public class CommandCollectiveConfig {
 		return -1;
 	}
 
+	private static String getIdPartEntry(String commandText) {
+		String strippedText = commandText.strip();
+		if (strippedText.contains("=")) {
+			return strippedText;
+		}
+
+		return strippedText.replaceFirst("\\s+", "=");
+	}
+
 	private static String getEntryId(DuskConfigEntry entry, String listEntry) {
+		if (entry.hasIdPartValues()) {
+			return DuskConfigEntry.getPositionEntryId(getIdPartEntry(listEntry));
+		}
 		if (!entry.hasIdNumbers()) {
 			return listEntry;
 		}
