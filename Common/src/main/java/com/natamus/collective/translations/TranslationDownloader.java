@@ -14,7 +14,7 @@ import java.nio.file.Path;
 public class TranslationDownloader {
 	private static final String BASE = "https://translations.serilum.com";
 
-	public static boolean download(String locale) {
+	public static synchronized boolean download(String locale) {
 		try {
 			Path dir = TranslationPack.getPackDir();
 			Path langFile = dir.resolve("assets").resolve("collective").resolve("lang").resolve(locale + ".json");

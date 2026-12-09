@@ -19,7 +19,9 @@
   ],
   "client": [
     "CellInhabitantInvoker",
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
+    "I18nInvoker",
     "CreateWorldScreenMixin",
     "GridLayoutMixin",
     "GridLayoutTabMixin",

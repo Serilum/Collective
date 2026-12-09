@@ -44,7 +44,9 @@
     "VillageSiegeMixin"
   ],
   "client": [
+    "ClientLanguageInvoker",
     "ClientLanguageMixin",
+    "I18nInvoker",
     "LanguageManagerMixin",
     "PackRepositoryMixin",
     "ChatListenerMixin",
