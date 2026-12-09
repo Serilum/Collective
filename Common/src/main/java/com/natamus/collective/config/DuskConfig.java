@@ -17,6 +17,7 @@ public abstract class DuskConfig {
 		double min() default Double.MIN_NORMAL;
 		double max() default Double.MAX_VALUE;
 		String[] options() default {};
+		String[] order() default {};
 		String registry() default "";
 		String filter() default "";
 		boolean single() default false;
