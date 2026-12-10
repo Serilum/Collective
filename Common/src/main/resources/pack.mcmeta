@@ -1,8 +1,8 @@
 {
     "pack": {
         "description": "collective resources",
-        "pack_format": 107.1,
-        "min_format": 107.1,
-        "max_format": 107.1
+        "pack_format": 121,
+        "min_format": 97,
+        "max_format": 121
     }
 }
