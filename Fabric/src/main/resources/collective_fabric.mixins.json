@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.natamus.collective.fabric.mixin",
-  "plugin": "com.natamus.collective.fabric.mixin.plugin.FabricMixinConfigPlugin",
+  "package": "com.serilum.collective.fabric.mixin",
+  "plugin": "com.serilum.collective.fabric.mixin.plugin.FabricMixinConfigPlugin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
@@ -50,7 +50,6 @@
     "ClientLanguageMixin",
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
-    "ConditionalItemModelPropertiesMixin",
     "CreateWorldScreenMixin",
     "FirstPersonHandsAndItemsRendererMixin",
     "GridLayoutMixin",

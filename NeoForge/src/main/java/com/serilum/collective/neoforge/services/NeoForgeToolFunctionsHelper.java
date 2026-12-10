@@ -1,0 +1,67 @@
+package com.serilum.collective.neoforge.services;
+
+import com.serilum.collective.functions.ItemFunctions;
+import com.serilum.collective.services.helpers.ToolFunctionsHelper;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.BlockTransformers;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
+
+import java.util.Set;
+
+public class NeoForgeToolFunctionsHelper implements ToolFunctionsHelper {
+	@Override
+	public boolean isTool(ItemStack itemstack) {
+		return isPickaxe(itemstack) || isAxe(itemstack) || isShovel(itemstack) || isHoe(itemstack) || isShears(itemstack);
+	}
+
+	@Override
+	public boolean isSword(ItemStack itemStack) {
+		return itemStack.is(ItemTags.SWORDS) || itemStack.canPerformAction(ItemAbilities.SWORD_SWEEP);
+	}
+
+	@Override
+	public boolean isShield(ItemStack itemStack) {
+		return itemStack.getItem() instanceof ShieldItem;
+	}
+
+	@Override
+	public boolean isPickaxe(ItemStack itemStack) {
+		return itemStack.is(ItemTags.PICKAXES);
+	}
+
+	@Override
+	public boolean isAxe(ItemStack itemStack) {
+		return ItemFunctions.hasBlockTransformer(itemStack, BlockTransformers.AXE) || itemStack.is(ItemTags.AXES);
+	}
+
+	@Override
+	public boolean isShovel(ItemStack itemStack) {
+		return ItemFunctions.hasBlockTransformer(itemStack, BlockTransformers.SHOVEL) || itemStack.is(ItemTags.SHOVELS);
+	}
+
+	@Override
+	public boolean isHoe(ItemStack itemStack) {
+		return ItemFunctions.hasBlockTransformer(itemStack, BlockTransformers.HOE) || itemStack.is(ItemTags.HOES);
+	}
+
+	@Override
+	public boolean isShears(ItemStack itemStack) {
+		return itemStack.getItem() instanceof ShearsItem || canPerformOneOfActions(itemStack, ItemAbilities.DEFAULT_SHEARS_ACTIONS);
+	}
+
+	public static final ItemAbility LIGHT_CAMPFIRE = ItemAbility.get("light_campfire");
+	@Override public boolean isFlintAndSteel(ItemStack itemStack) {
+		return itemStack.getItem() instanceof FlintAndSteelItem || itemStack.canPerformAction(LIGHT_CAMPFIRE);
+	}
+
+	private static boolean canPerformOneOfActions(ItemStack itemStack, Set<ItemAbility> itemAbilities) {
+		for (ItemAbility itemAbility : itemAbilities) {
+			if (itemStack.canPerformAction(itemAbility)) {
+				return true;
+			}
+		}
+		return false;
+	}
+}

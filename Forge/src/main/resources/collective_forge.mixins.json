@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.natamus.collective.forge.mixin",
-  "plugin": "com.natamus.collective.forge.mixin.plugin.ForgeMixinConfigPlugin",
+  "package": "com.serilum.collective.forge.mixin",
+  "plugin": "com.serilum.collective.forge.mixin.plugin.ForgeMixinConfigPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockEntityMixin",
@@ -22,12 +22,12 @@
     "ClientLanguageInvoker",
     "ClientLanguageMixin",
     "ClientPacketListenerMixin",
-    "ConditionalItemModelPropertiesMixin",
     "CreateWorldScreenMixin",
     "GridLayoutMixin",
     "GridLayoutTabMixin",
     "HudMixin",
     "LanguageManagerMixin",
+    "MappedRegistryAccessor",
     "MinecraftMixin",
     "TitleScreenMixin",
     "WorldOpenFlowsMixin"

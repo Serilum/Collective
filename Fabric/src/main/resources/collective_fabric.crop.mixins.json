@@ -1,8 +1,8 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.natamus.collective.fabric.mixin.crop",
-  "plugin": "com.natamus.collective.fabric.mixin.plugin.FabricMixinConfigPlugin",
+  "package": "com.serilum.collective.fabric.mixin.crop",
+  "plugin": "com.serilum.collective.fabric.mixin.plugin.FabricMixinConfigPlugin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "BambooStalkBlockMixin",

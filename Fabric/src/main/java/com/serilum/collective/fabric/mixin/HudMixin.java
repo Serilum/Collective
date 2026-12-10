@@ -1,0 +1,17 @@
+package com.serilum.collective.fabric.mixin;
+
+import com.serilum.collective.globalcallbacks.CollectiveGuiCallback;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = Hud.class, priority = 1001)
+public class HudMixin {
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "RETURN"))
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+		CollectiveGuiCallback.ON_GUI_RENDER.invoker().onGuiRender(guiGraphics, guiGraphics.deltaTracker());
+	}
+}

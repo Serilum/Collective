@@ -6,7 +6,7 @@ iconFile="icon.png"
 
 [[mods]]
 modId="collective"
-version="8.91"
+version="8.92"
 displayName="Collective"
 displayURL="https://serilum.com/mod/collective"
 authors="Serilum"
@@ -22,7 +22,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
 [[dependencies.collective]]
     modId="minecraft"
     type="required"
-    versionRange="[26.3]"
+    versionRange="[26.4]"
     ordering="NONE"
     side="BOTH"
 
