@@ -1,6 +1,7 @@
 package com.natamus.collective.functions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -16,19 +18,19 @@ import net.minecraft.world.level.block.state.properties.Property;
 import java.util.Collections;
 
 public class CropFunctions {
-	public static boolean applyBonemeal(ItemStack itemstack, Level world, BlockPos pos, Player player) {
-		BlockState blockstate = world.getBlockState(pos);
-		
-		if (blockstate.getBlock() instanceof BonemealableBlock) {
-			BonemealableBlock bonemealableblock = (BonemealableBlock)blockstate.getBlock();
-			if (bonemealableblock.isValidBonemealTarget(world, pos, blockstate)) {
-				if (world instanceof ServerLevel) {
-					if (bonemealableblock.isBonemealSuccess(world, world.random, pos, blockstate)) {
-						bonemealableblock.performBonemeal((ServerLevel)world, world.random, pos, blockstate);
+	public static boolean applyBonemeal(ItemStack itemStack, Level level, BlockPos pos, Player player) {
+		BlockState blockState = level.getBlockState(pos);
+
+		if (blockState.getBlock() instanceof BonemealableBlock) {
+			BonemealableBlock bonemealableBlock = (BonemealableBlock)blockState.getBlock();
+			if (bonemealableBlock.isValidBonemealTarget(level, pos, blockState)) {
+				if (level instanceof ServerLevel) {
+					if (bonemealableBlock.isBonemealSuccess(level, level.random, pos, blockState)) {
+						bonemealableBlock.performBonemeal((ServerLevel)level, level.random, pos, blockState);
 					}
-					
+
 					if (!player.isCreative()) {
-						itemstack.shrink(1);
+						itemStack.shrink(1);
 					}
 				}
 				
@@ -98,20 +100,31 @@ public class CropFunctions {
 			}
 		}
 		
-		level.levelEvent(2005, blockPos, 0);
+		showGrowthEffects(level, blockPos);
 		return true;
 	}
+
+	public static void showGrowthEffects(Level level, BlockPos pos) {
+		level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 15);
+
+		if (level.getBlockState(pos).getBlock() instanceof BonemealableBlock) {
+			return;
+		}
+
+		if (level instanceof ServerLevel serverLevel) {
+			serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 15, 0.25, 0.25, 0.25, 0.0);
+		}
+	}
 	
-	public static boolean growCactus(Level world, BlockPos pos) {
-		int height = world.getHeight();
+	public static boolean growCactus(Level level, BlockPos pos) {
+		int height = level.getHeight();
 		for (int y = pos.getY(); y <= height; y++) {
-			BlockPos uppos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = world.getBlockState(uppos).getBlock();
+			BlockPos upPos = new BlockPos(pos.getX(), y, pos.getZ());
+			Block block = level.getBlockState(upPos).getBlock();
 			if (block != Blocks.CACTUS) {
 				if (block.equals(Blocks.AIR)) {
-					world.setBlockAndUpdate(uppos, Blocks.CACTUS.defaultBlockState());
-					world.levelEvent(2005, uppos, 0);
-					world.levelEvent(2005, uppos.above(), 0);
+					level.setBlockAndUpdate(upPos, Blocks.CACTUS.defaultBlockState());
+					showGrowthEffects(level, upPos);
 					return true;
 				}
 				break;
@@ -119,17 +132,16 @@ public class CropFunctions {
 		}
 		return false;
 	}
-	
-	public static boolean growSugarcane(Level world, BlockPos pos) {
-		int height = world.getHeight();
+
+	public static boolean growSugarcane(Level level, BlockPos pos) {
+		int height = level.getHeight();
 		for (int y = pos.getY(); y <= height; y++) {
-			BlockPos uppos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = world.getBlockState(uppos).getBlock();
+			BlockPos upPos = new BlockPos(pos.getX(), y, pos.getZ());
+			Block block = level.getBlockState(upPos).getBlock();
 			if (block != Blocks.SUGAR_CANE) {
 				if (block.equals(Blocks.AIR)) {
-					world.setBlockAndUpdate(uppos, Blocks.SUGAR_CANE.defaultBlockState());
-					world.levelEvent(2005, uppos, 0);
-					world.levelEvent(2005, uppos.above(), 0);
+					level.setBlockAndUpdate(upPos, Blocks.SUGAR_CANE.defaultBlockState());
+					showGrowthEffects(level, upPos);
 					return true;
 				}
 				break;
@@ -137,16 +149,15 @@ public class CropFunctions {
 		}
 		return false;
 	}
-	
-	public static boolean growVine(Level world, BlockPos pos) {
+
+	public static boolean growVine(Level level, BlockPos pos) {
 		for (int y = pos.getY(); y > 0; y--) {
-			BlockPos downpos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = world.getBlockState(downpos).getBlock();
+			BlockPos downPos = new BlockPos(pos.getX(), y, pos.getZ());
+			Block block = level.getBlockState(downPos).getBlock();
 			if (block != Blocks.VINE) {
 				if (block.equals(Blocks.AIR)) {
-					world.setBlockAndUpdate(downpos, world.getBlockState(pos));
-					world.levelEvent(2005, downpos, 0);
-					world.levelEvent(2005, downpos.below(), 0);
+					level.setBlockAndUpdate(downPos, level.getBlockState(pos));
+					showGrowthEffects(level, downPos);
 					return true;
 				}
 				break;

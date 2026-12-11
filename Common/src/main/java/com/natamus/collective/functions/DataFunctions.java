@@ -16,9 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class DataFunctions {
-	@SuppressWarnings("deprecation")
 	public static String getCurrentMinecraftVersion() {
-		return SharedConstants.VERSION_STRING;
+		return SharedConstants.getCurrentVersion().getName();
 	}
 
 	public static String getGameDirectory() {
