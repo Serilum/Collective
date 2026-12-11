@@ -27,7 +27,6 @@
     "GridLayoutTabMixin",
     "HudMixin",
     "LanguageManagerMixin",
-    "MappedRegistryAccessor",
     "MinecraftMixin",
     "TitleScreenMixin",
     "WorldOpenFlowsMixin"

@@ -576,12 +576,16 @@ public class BlockPosFunctions {
 		int ceilingY = serverLevel.getMinY() + serverLevel.dimensionType().logicalHeight() - 1;
 
 		for (int y = ceilingY - 1; y > serverLevel.getMinY(); y--) {
-			if (isStandingSpot(noiseColumn.getBlock(y - 1), noiseColumn.getBlock(y), noiseColumn.getBlock(y + 1))) {
+			if (isStandingSpot(noiseColumn, y)) {
 				return y;
 			}
 		}
 
 		return serverLevel.getMinY();
+	}
+
+	private static boolean isStandingSpot(NoiseColumn noiseColumn, int y) {
+		return noiseColumn.isSolid(y - 1) && noiseColumn.isEmpty(y) && noiseColumn.isEmpty(y + 1);
 	}
 
 	private static boolean isStandingSpot(BlockState floorState, BlockState feetState, BlockState headState) {
