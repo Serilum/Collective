@@ -1,10 +1,15 @@
 package com.serilum.collective.functions;
 
+import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Objects;
 
 public class CommandFunctions {
@@ -82,5 +88,12 @@ public class CommandFunctions {
 		bcb.performCommand(serverLevel);
 
 		return bcb.getLastOutput().getString();
+	}
+
+	@SuppressWarnings("unchecked")
+	public static ParseResults<CommandSourceStack> getParseResultsWithSource(ParseResults<ParseContext> parseResults, CommandSourceStack commandSourceStack) {
+		CommandContextBuilder<CommandSourceStack> context = (CommandContextBuilder<CommandSourceStack>)(Object)parseResults.getContext().copy();
+		Map<CommandNode<CommandSourceStack>, CommandSyntaxException> exceptions = (Map<CommandNode<CommandSourceStack>, CommandSyntaxException>)(Object)parseResults.getExceptions();
+		return new ParseResults<>(context.withSource(commandSourceStack), parseResults.getReader(), exceptions);
 	}
 }
