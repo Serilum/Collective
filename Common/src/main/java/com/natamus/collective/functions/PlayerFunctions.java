@@ -33,12 +33,12 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class PlayerFunctions {
-	public static boolean respawnPlayer(Level world, Player player) {
+	public static boolean respawnPlayer(Level level, Player player) {
 		if (!(player instanceof ServerPlayer serverplayer)) {
 			return false;
 		}
 
-		MinecraftServer server = world.getServer();
+		MinecraftServer server = level.getServer();
 
 		if (serverplayer.wonGame) {
 			serverplayer.wonGame = false;
@@ -60,8 +60,8 @@ public class PlayerFunctions {
 	public static Player matchPlayer(Player player, String other) {
 		return matchPlayer(player.level(), other);
 	}
-	public static Player matchPlayer(Level world, String other) {
-		List<? extends Player> players = world.players();
+	public static Player matchPlayer(Level level, String other) {
+		List<? extends Player> players = level.players();
 
 		for (Player onlineplayer : players) {
 			if (onlineplayer.getName().getString().toLowerCase().equals(other)) {
@@ -160,13 +160,13 @@ public class PlayerFunctions {
 		return true;
 	}
 
-	public static BlockPos getSpawnPoint(Level world, Player player) {
-		Vec3 spawnvec = getSpawnVec(world, player);
+	public static BlockPos getSpawnPoint(Level level, Player player) {
+		Vec3 spawnvec = getSpawnVec(level, player);
 		return BlockPos.containing(spawnvec.x, spawnvec.y, spawnvec.z);
 	}
-	public static Vec3 getSpawnVec(Level world, Player player) {
+	public static Vec3 getSpawnVec(Level level, Player player) {
 		ServerPlayer serverplayer = (ServerPlayer)player;
-		ServerLevel ServerLevel = (ServerLevel)world;
+		ServerLevel ServerLevel = (ServerLevel)level;
 
 		BlockPos respawnlocation = ServerLevel.getSharedSpawnPos(); // get spawn point
 		Vec3 respawnvec = new Vec3(respawnlocation.getX(), respawnlocation.getY(), respawnlocation.getZ());
@@ -180,7 +180,7 @@ public class PlayerFunctions {
 			Iterator<BlockPos> it = BlockPos.betweenClosedStream(bp.getX()-1, bp.getY()-1, bp.getZ()-1, bp.getX()+1, bp.getY()+1, bp.getZ()+1).iterator();
 			while (it.hasNext()) {
 				BlockPos np = it.next();
-				BlockState state = world.getBlockState(np);
+				BlockState state = level.getBlockState(np);
 				Block block = state.getBlock();
 				if (block instanceof BedBlock) { // Found bed
 					respawnvec = bedvec;
@@ -342,9 +342,9 @@ public class PlayerFunctions {
 			ItemStack itemStack = null;
 			try {
 				CompoundTag compoundTag = TagParser.parseTag(data);
-				Optional<ItemStack> optionalItemStack = ItemStack.parse(level.registryAccess(), compoundTag);
-				if (optionalItemStack.isPresent()) {
-					itemStack = optionalItemStack.get();
+				ItemStack parsedItemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
+				if (!parsedItemStack.isEmpty()) {
+					itemStack = parsedItemStack;
 				}
 			} catch (CommandSyntaxException ignored) { }
 
@@ -353,9 +353,9 @@ public class PlayerFunctions {
 					data = data.replace("\",\"", "|||,|||").replace(" \"", " '").replace("\" ", "' ").replace("|||,|||", "\",\"");
 
 					CompoundTag compoundTag = TagParser.parseTag(data);
-					Optional<ItemStack> optionalItemStack = ItemStack.parse(level.registryAccess(), compoundTag);
-					if (optionalItemStack.isPresent()) {
-						itemStack = optionalItemStack.get();
+					ItemStack parsedItemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
+					if (!parsedItemStack.isEmpty()) {
+						itemStack = parsedItemStack;
 					}
 				} catch (CommandSyntaxException ex) {
 					ex.printStackTrace();

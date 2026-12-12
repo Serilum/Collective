@@ -352,10 +352,7 @@ public class GearFunctions {
 
 		try {
 			CompoundTag compoundTag = parseFormattedTag(data);
-			Optional<ItemStack> optionalItemStack = ItemStack.parse(level.registryAccess(), compoundTag);
-			if (optionalItemStack.isPresent()) {
-				itemStack = optionalItemStack.get();
-			}
+			itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 		} catch (CommandSyntaxException ignored) { }
 
 		if (itemStack.isEmpty()) {
@@ -363,10 +360,7 @@ public class GearFunctions {
 				data = extendedFormatDataString(data);
 
 				CompoundTag compoundTag = parseFormattedTag(data);
-				Optional<ItemStack> optionalItemStack = ItemStack.parse(level.registryAccess(), compoundTag);
-				if (optionalItemStack.isPresent()) {
-					itemStack = optionalItemStack.get();
-				}
+				itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 			} catch (CommandSyntaxException ex1) {
 				return null;
 			}
