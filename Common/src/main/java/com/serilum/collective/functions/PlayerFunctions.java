@@ -9,7 +9,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -370,7 +369,7 @@ public class PlayerFunctions {
 			ItemStack itemStack = ItemStack.EMPTY;
 			try {
 				CompoundTag compoundTag = TagParser.parseCompoundFully(data);
-				itemStack = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundTag).result().orElse(ItemStack.EMPTY);
+				itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 			} catch (CommandSyntaxException ignored) { }
 
 			if (itemStack.isEmpty()) {
@@ -378,7 +377,7 @@ public class PlayerFunctions {
 					data = data.replace("\",\"", "|||,|||").replace(" \"", " '").replace("\" ", "' ").replace("|||,|||", "\",\"");
 
 					CompoundTag compoundTag = TagParser.parseCompoundFully(data);
-					itemStack = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundTag).result().orElse(ItemStack.EMPTY);
+					itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 				} catch (CommandSyntaxException ex) {
 					ex.printStackTrace();
 				}

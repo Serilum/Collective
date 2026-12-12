@@ -8,7 +8,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -351,7 +350,7 @@ public class GearFunctions {
 
 		try {
 			CompoundTag compoundTag = parseFormattedTag(data);
-			itemStack = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundTag).result().orElse(ItemStack.EMPTY);
+			itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 		} catch (CommandSyntaxException ignored) { }
 
 		if (itemStack.isEmpty()) {
@@ -359,7 +358,7 @@ public class GearFunctions {
 				data = extendedFormatDataString(data);
 
 				CompoundTag compoundTag = parseFormattedTag(data);
-				itemStack = ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), compoundTag).result().orElse(ItemStack.EMPTY);
+				itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
 			} catch (CommandSyntaxException ex1) {
 				return null;
 			}
