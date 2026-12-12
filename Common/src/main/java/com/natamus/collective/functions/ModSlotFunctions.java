@@ -314,7 +314,7 @@ public class ModSlotFunctions {
 			minecraftServer.getCommands().performPrefixedCommand(commandSource, modSlotCommand);
 		}
 
-		giveModSlotItemsNotPlaced(serverPlayer, modSlotGearString);
+		TaskFunctions.enqueueCollectiveServerTask(minecraftServer, () -> giveModSlotItemsNotPlaced(serverPlayer, modSlotGearString), 0);
 	}
 
 	private static void giveModSlotItemsNotPlaced(ServerPlayer serverPlayer, String modSlotGearString) {

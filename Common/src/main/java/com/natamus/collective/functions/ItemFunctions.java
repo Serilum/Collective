@@ -1,11 +1,14 @@
 package com.natamus.collective.functions;
 
+import com.mojang.serialization.Dynamic;
 import com.natamus.collective.data.GlobalVariables;
 import com.natamus.collective.fakeplayer.FakePlayer;
 import com.natamus.collective.fakeplayer.FakePlayerFactory;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +16,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +42,7 @@ import java.util.*;
 import java.util.Map.Entry;
 
 public class ItemFunctions {
+	private static final int minecraft1201DataVersion = 3465;
 	private static WeakReference<MinecraftServer> entityDropsServer = new WeakReference<>(null);
 
 	public static void generateEntityDropsFromLootTable(Level level) {
@@ -273,6 +279,29 @@ public class ItemFunctions {
 		}
 
 		return nbtstring;
+	}
+
+	public static ItemStack getItemStackFromCompoundTag(Level level, CompoundTag compoundTag) {
+		CompoundTag itemTag = compoundTag;
+		if (isLegacyItemTag(compoundTag)) {
+			itemTag = getUpdatedLegacyItemTag(compoundTag);
+		}
+
+		return ItemStack.CODEC.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), itemTag).result().orElse(ItemStack.EMPTY);
+	}
+
+	private static boolean isLegacyItemTag(CompoundTag compoundTag) {
+		return compoundTag.contains("Count") && !compoundTag.contains("count");
+	}
+
+	private static CompoundTag getUpdatedLegacyItemTag(CompoundTag compoundTag) {
+		int currentDataVersion = SharedConstants.getCurrentVersion().dataVersion().version();
+		Dynamic<Tag> updatedItemData = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, compoundTag), minecraft1201DataVersion, currentDataVersion);
+		if (updatedItemData.getValue() instanceof CompoundTag updatedItemTag) {
+			return updatedItemTag;
+		}
+
+		return compoundTag;
 	}
 
 	public static void setItemCategory(Item item, CreativeModeTab category) { }
