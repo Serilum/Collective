@@ -96,6 +96,14 @@ public class EntityFunctions {
 		return entityString;
 	}
 
+	public static String getReadableEntityString(Entity entity) {
+		String entityTypeId = getEntityTypeId(entity.level(), entity.getType());
+		String entityTypePath = entityTypeId.substring(entityTypeId.indexOf(":") + 1);
+		String readableName = StringFunctions.capitalizeEveryWord(entityTypePath.replace("_", " "));
+
+		return readableName.replace("Entity", "").strip();
+	}
+
 	public static String getEntityTypeId(Level level, EntityType<?> entityType) {
 		return level.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getKey(entityType).toString();
 	}
@@ -126,7 +134,6 @@ public class EntityFunctions {
 	}
 
 	public static void chargeEntity(Entity entity) {
-		Level world = entity.level();
 		if (entity instanceof Creeper) {
 			entity.getEntityData().set(Creeper.DATA_IS_POWERED, true);
 		}
