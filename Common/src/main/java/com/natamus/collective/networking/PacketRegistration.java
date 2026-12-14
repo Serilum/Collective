@@ -16,5 +16,6 @@ public class PacketRegistration {
 		Network.registerPacket(ConfigServerRequestPacket.CHANNEL, ConfigServerRequestPacket.class, ConfigServerRequestPacket::encode, ConfigServerRequestPacket::decode, ConfigServerRequestPacket::handle);
 		Network.registerPacket(ConfigServerValuesPacket.CHANNEL, ConfigServerValuesPacket.class, ConfigServerValuesPacket::encode, ConfigServerValuesPacket::decode, ConfigServerValuesPacket::handle);
 		Network.registerPacket(ConfigServerSavePacket.CHANNEL, ConfigServerSavePacket.class, ConfigServerSavePacket::encode, ConfigServerSavePacket::decode, ConfigServerSavePacket::handle);
+		Network.registerPacket(MapWaypointPacket.CHANNEL, MapWaypointPacket.class, MapWaypointPacket::encode, MapWaypointPacket::decode, MapWaypointPacket::handle);
 	}
 }
