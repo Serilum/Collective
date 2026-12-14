@@ -91,6 +91,9 @@
   "collective.areas.gui.unnamedarea": "Unnamed area",
   "collective.areas.message.areasignpositions": "Area sign positions around you:",
   "collective.areas.message.areasignsaround": "There are no area signs around you.",
+  "collective.areas.message.maplink": "[Map]",
+  "collective.areas.message.maplinkhover": "Add %s as a waypoint to your map.",
+  "collective.areas.message.mapnosign": "That area sign can't be found anymore.",
   "collective.areas.message.signlocation": "%1$sat x=%2$s, y=%3$s, z=%4$s. (%5$s blocks)",
 
   "_comment_modname_beautifiedchatserver": "Beautified Chat Server",
