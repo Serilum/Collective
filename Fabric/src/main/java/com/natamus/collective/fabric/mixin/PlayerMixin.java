@@ -25,12 +25,12 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(value = Player.class, priority = 999)
 public class PlayerMixin {
-	@ModifyVariable(method = "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V", at = @At(value= "INVOKE_ASSIGN", target = "Ljava/lang/Math;max(FF)F", ordinal = 0), ordinal = 0, argsOnly = true)
+	@ModifyVariable(method = "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V", at = @At(value= "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/player/Player;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F", ordinal = 0), ordinal = 0, argsOnly = true)
 	private float Player_actuallyHurt(float g, ServerLevel serverLevel, DamageSource damageSource, float damage) {
 		LivingEntity livingEntity = (LivingEntity)(Object)this;
-		Level world = livingEntity.level();
+		Level level = livingEntity.level();
 
-		float newDamage = CollectiveEntityEvents.ON_LIVING_DAMAGE_CALC.invoker().onLivingDamageCalc(world, livingEntity, damageSource, g);
+		float newDamage = CollectiveEntityEvents.ON_LIVING_DAMAGE_CALC.invoker().onLivingDamageCalc(level, livingEntity, damageSource, g);
 		if (newDamage != -1 && newDamage != g) {
 			return newDamage;
 		}

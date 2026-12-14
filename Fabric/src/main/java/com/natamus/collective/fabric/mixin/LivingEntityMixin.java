@@ -33,9 +33,9 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "tick()V", at = @At(value = "HEAD"))
 	public void LivingEntity_tick(CallbackInfo ci) {
 		Entity entity = (Entity)(Object)this;
-		Level world = entity.level();
-		
-		CollectiveEntityEvents.LIVING_TICK.invoker().onTick(world, entity);
+		Level level = entity.level();
+
+		CollectiveEntityEvents.LIVING_TICK.invoker().onTick(level, entity);
 	}
 	
 	@Inject(method = "die(Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "HEAD"), cancellable = true)
@@ -58,12 +58,12 @@ public abstract class LivingEntityMixin {
 		}
 	}
 	
-	@ModifyVariable(method = "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V", at = @At(value= "INVOKE_ASSIGN", target = "Ljava/lang/Math;max(FF)F"), argsOnly = true)
+	@ModifyVariable(method = "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V", at = @At(value= "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/LivingEntity;getDamageAfterMagicAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F"), argsOnly = true)
 	private float LivingEntity_actuallyHurt(float g, ServerLevel serverLevel, DamageSource damageSource, float damage) {
 		LivingEntity livingEntity = (LivingEntity)(Object)this;
-		Level world = livingEntity.level();
+		Level level = livingEntity.level();
 
-		float newDamage = CollectiveEntityEvents.ON_LIVING_DAMAGE_CALC.invoker().onLivingDamageCalc(world, livingEntity, damageSource, g);
+		float newDamage = CollectiveEntityEvents.ON_LIVING_DAMAGE_CALC.invoker().onLivingDamageCalc(level, livingEntity, damageSource, g);
 		if (newDamage != -1 && newDamage != g) {
 			return newDamage;
 		}
@@ -74,9 +74,9 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At(value = "HEAD"), cancellable = true)
 	public void LivingEntity_hurt(ServerLevel serverLevel, DamageSource damageSource, float f, CallbackInfoReturnable<Boolean> cir) {
 		LivingEntity livingEntity = (LivingEntity)(Object)this;
-		Level world = livingEntity.level();
+		Level level = livingEntity.level();
 
-		if (!CollectiveEntityEvents.ON_LIVING_ATTACK.invoker().onLivingAttack(world, livingEntity, damageSource, f)) {
+		if (!CollectiveEntityEvents.ON_LIVING_ATTACK.invoker().onLivingAttack(level, livingEntity, damageSource, f)) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -89,12 +89,12 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "dropAllDeathLoot(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "TAIL"))
 	protected void dropAllDeathLoot(ServerLevel serverLevel, DamageSource damageSource, CallbackInfo ci) {
 		LivingEntity livingEntity = (LivingEntity)(Object)this;
-		Level world = livingEntity.level();
+		Level level = livingEntity.level();
 
-		CollectiveEntityEvents.ON_ENTITY_IS_DROPPING_LOOT.invoker().onDroppingLoot(world, livingEntity, damageSource);
+		CollectiveEntityEvents.ON_ENTITY_IS_DROPPING_LOOT.invoker().onDroppingLoot(level, livingEntity, damageSource);
 
 		List<ItemEntity> drops = CollectiveFabricEvents.onLivingEntityStopsDroppingLoot(livingEntity);
-		CollectiveEntityEvents.ON_LIVING_ENTITY_DROPS.invoker().onLivingDrops(world, livingEntity, damageSource, drops);
+		CollectiveEntityEvents.ON_LIVING_ENTITY_DROPS.invoker().onLivingDrops(level, livingEntity, damageSource, drops);
 	}
 
 	@Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "RETURN"))
@@ -112,8 +112,8 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "jumpFromGround", at = @At(value = "TAIL"))
 	protected void LivingEntity_jumpFromGround(CallbackInfo ci) {
 		LivingEntity livingEntity = (LivingEntity)(Object)this;
-		Level world = livingEntity.level();
-		
-		CollectiveEntityEvents.ON_ENTITY_IS_JUMPING.invoker().onLivingJump(world, livingEntity);
+		Level level = livingEntity.level();
+
+		CollectiveEntityEvents.ON_ENTITY_IS_JUMPING.invoker().onLivingJump(level, livingEntity);
 	}
 }
