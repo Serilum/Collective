@@ -6,14 +6,14 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 public class DateFunctions {
-	public static String ymdhisToReadable(String ymdhis) {
-		DateFormat ymdhisformat = new SimpleDateFormat("yyyyMMddHHmmss");
-		DateFormat readableformat = new SimpleDateFormat("yyyy/MM/dd, HH:mm:ss");
-		
+	public static String ymdhisToReadable(String timestamp) {
+		DateFormat ymdhisFormat = new SimpleDateFormat("yyyyMMddHHmmss");
+		DateFormat readableFormat = new SimpleDateFormat("yyyy/MM/dd, HH:mm:ss");
+
 		try {
-			return readableformat.format(ymdhisformat.parse(ymdhis));
-		} catch (ParseException e) {
-			return ymdhis;
+			return readableFormat.format(ymdhisFormat.parse(timestamp));
+		} catch (ParseException ignored) {
+			return timestamp;
 		}
 	}
 	

@@ -1,6 +1,6 @@
 package com.natamus.collective.forge.services;
 
-import com.natamus.collective.data.IEntityDataHolder;
+import com.natamus.collective.data.EntityDataHolder;
 import com.natamus.collective.networking.packets.EntityDataSyncPacket;
 import com.natamus.collective.services.helpers.EntityDataHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -22,16 +22,16 @@ public class ForgeEntityDataHelper implements EntityDataHelper {
 
 	@Override
 	public CompoundTag getStored(Entity entity) {
-		if (entity instanceof IEntityDataHolder holder) {
-			return holder.collective_getStored();
+		if (entity instanceof EntityDataHolder holder) {
+			return holder.collective$getStored();
 		}
 		return new CompoundTag();
 	}
 
 	@Override
 	public void setStored(Entity entity, CompoundTag data) {
-		if (entity instanceof IEntityDataHolder holder) {
-			holder.collective_setStored(data);
+		if (entity instanceof EntityDataHolder holder) {
+			holder.collective$setStored(data);
 		}
 	}
 }

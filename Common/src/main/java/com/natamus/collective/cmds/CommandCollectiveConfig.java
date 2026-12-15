@@ -39,8 +39,8 @@ public class CommandCollectiveConfig {
 			});
 
 		DuskConfigModToggles.addListOnlyMods();
-		for (String modid : getSortedModIds()) {
-			configCommand.then(getModCommand(DuskConfigMod.configMods.get(modid)));
+		for (String modId : getSortedModIds()) {
+			configCommand.then(getModCommand(DuskConfigMod.configMods.get(modId)));
 		}
 		return configCommand;
 	}
@@ -92,7 +92,7 @@ public class CommandCollectiveConfig {
 			}
 		}
 
-		LiteralArgumentBuilder<CommandSourceStack> modCommand = Commands.literal(configMod.modid)
+		LiteralArgumentBuilder<CommandSourceStack> modCommand = Commands.literal(configMod.modId)
 			.executes((command) -> {
 				return showValues(command.getSource(), configMod);
 			})
@@ -215,16 +215,16 @@ public class CommandCollectiveConfig {
 			MessageFunctions.sendTranslatableMessage(source, "collective.collective.message.configunreadable", ChatFormatting.RED);
 			return 0;
 		}
-		ConfigCallback.CONFIG_CHANGED.invoker().onConfigChanged(configMod.modid);
-		DuskConfigSync.sendServerValues(source.getServer(), configMod.modid);
+		ConfigCallback.CONFIG_CHANGED.invoker().onConfigChanged(configMod.modId);
+		DuskConfigSync.sendServerValues(source.getServer(), configMod.modId);
 
 		MessageFunctions.sendTranslatableMessage(source, "collective.collective.message.configreloaded", ChatFormatting.DARK_GREEN);
 		return 1;
 	}
 
 	private static void saveConfig(CommandSourceStack source, DuskConfigMod configMod) {
-		DuskConfig.write(configMod.modid);
-		DuskConfigSync.sendServerValues(source.getServer(), configMod.modid);
+		DuskConfig.write(configMod.modId);
+		DuskConfigSync.sendServerValues(source.getServer(), configMod.modId);
 	}
 
 	private static void showEntryInfo(CommandSourceStack source, DuskConfigEntry entry) {
@@ -275,9 +275,9 @@ public class CommandCollectiveConfig {
 	}
 
 	private static List<String> getSortedModIds() {
-		List<String> modids = new ArrayList<>(DuskConfigMod.configMods.keySet());
-		Collections.sort(modids);
-		return modids;
+		List<String> modIds = new ArrayList<>(DuskConfigMod.configMods.keySet());
+		Collections.sort(modIds);
+		return modIds;
 	}
 
 	private static List<String> getValueSuggestions(DuskConfigEntry entry) {

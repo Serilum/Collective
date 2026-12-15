@@ -39,20 +39,20 @@ import java.util.function.Predicate;
 
 public class PlayerFunctions {
 	public static boolean respawnPlayer(Level level, Player player) {
-		if (!(player instanceof ServerPlayer serverplayer)) {
+		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return false;
 		}
 
 		MinecraftServer server = level.getServer();
 
-		if (serverplayer.wonGame) {
-			serverplayer.wonGame = false;
-			serverplayer = server.getPlayerList().respawn(serverplayer, true, Entity.RemovalReason.CHANGED_DIMENSION);
-			attachRespawnedPlayerToConnection(serverplayer);
-			CriteriaTriggers.CHANGED_DIMENSION.trigger(serverplayer, Level.END, Level.OVERWORLD);
+		if (serverPlayer.wonGame) {
+			serverPlayer.wonGame = false;
+			serverPlayer = server.getPlayerList().respawn(serverPlayer, true, Entity.RemovalReason.CHANGED_DIMENSION);
+			attachRespawnedPlayerToConnection(serverPlayer);
+			CriteriaTriggers.CHANGED_DIMENSION.trigger(serverPlayer, Level.END, Level.OVERWORLD);
 		}
-		else if (serverplayer.getHealth() <= 0.0F || serverplayer.isSpectator()) {
-			attachRespawnedPlayerToConnection(server.getPlayerList().respawn(serverplayer, false, Entity.RemovalReason.KILLED));
+		else if (serverPlayer.getHealth() <= 0.0F || serverPlayer.isSpectator()) {
+			attachRespawnedPlayerToConnection(server.getPlayerList().respawn(serverPlayer, false, Entity.RemovalReason.KILLED));
 		}
 
 		return true;
@@ -69,9 +69,9 @@ public class PlayerFunctions {
 	public static Player matchPlayer(Level level, String other) {
 		List<? extends Player> players = level.players();
 
-		for (Player onlineplayer : players) {
-			if (onlineplayer.getName().getString().toLowerCase().equals(other)) {
-				return onlineplayer;
+		for (Player onlinePlayer : players) {
+			if (onlinePlayer.getName().getString().toLowerCase().equals(other)) {
+				return onlinePlayer;
 			}
 		}
 		return null;
@@ -110,35 +110,35 @@ public class PlayerFunctions {
 		return false;
 	}
 
-	public static boolean isJoiningWorldForTheFirstTime(Player player, String modid) {
-		return isJoiningWorldForTheFirstTime(player, modid, false);
+	public static boolean isJoiningWorldForTheFirstTime(Player player, String modId) {
+		return isJoiningWorldForTheFirstTime(player, modId, false);
 	}
-	public static boolean isJoiningWorldForTheFirstTime(Player player, String modid, boolean mustHaveEmptyInventory) {
-		return isJoiningWorldForTheFirstTime(player, modid, mustHaveEmptyInventory, true);
+	public static boolean isJoiningWorldForTheFirstTime(Player player, String modId, boolean mustHaveEmptyInventory) {
+		return isJoiningWorldForTheFirstTime(player, modId, mustHaveEmptyInventory, true);
 	}
-	public static boolean isJoiningWorldForTheFirstTime(Player player, String modid, boolean mustHaveEmptyInventory, boolean mustBeCloseToSpawn) {
-		String firstjointag = CollectiveReference.MOD_ID + ".firstJoin." + modid;
+	public static boolean isJoiningWorldForTheFirstTime(Player player, String modId, boolean mustHaveEmptyInventory, boolean mustBeCloseToSpawn) {
+		String firstJoinTag = CollectiveReference.MOD_ID + ".firstJoin." + modId;
 		String playerName = player.getName().getString();
 
 		Set<String> tags = player.entityTags();
-		if (tags.contains(firstjointag)) {
+		if (tags.contains(firstJoinTag)) {
 			return false;
 		}
 
-		player.addTag(firstjointag);
+		player.addTag(firstJoinTag);
 
 		if (mustHaveEmptyInventory) {
-			Inventory inv = player.getInventory();
-			boolean isempty = true;
+			Inventory inventory = player.getInventory();
+			boolean isEmpty = true;
 			for (int i = 0; i < 36; i++) {
-				if (!inv.getItem(i).isEmpty()) {
-					isempty = false;
+				if (!inventory.getItem(i).isEmpty()) {
+					isEmpty = false;
 					break;
 				}
 			}
 
-			if (!isempty) {
-				Constants.LOG.debug("[{}] Inventory of {} is not empty, first join is false.", modid, playerName);
+			if (!isEmpty) {
+				Constants.LOG.debug("[{}] Inventory of {} is not empty, first join is false.", modId, playerName);
 				return false;
 			}
 		}
@@ -162,7 +162,7 @@ public class PlayerFunctions {
 				spawnPos = respawnConfigRespawnData.pos();
 			}
 
-			Constants.LOG.debug("[{}] Checking for first join of {} with spawn position: {}", modid, playerName, spawnPos.toShortString());
+			Constants.LOG.debug("[{}] Checking for first join of {} with spawn position: {}", modId, playerName, spawnPos.toShortString());
 
 			if (!spawnDimension.equals(player.level().dimension())) {
 				return false;
@@ -172,7 +172,7 @@ public class PlayerFunctions {
 			BlockPos checkPos = new BlockPos(playerPos.getX(), spawnPos.getY(), playerPos.getZ());
 
 			int spawnRadius = serverLevel.getGameRules().get(GameRules.RESPAWN_RADIUS);
-			Constants.LOG.debug("[{}] Checking for first join of {} with spawn radius: {}", modid, playerName, spawnRadius);
+			Constants.LOG.debug("[{}] Checking for first join of {} with spawn radius: {}", modId, playerName, spawnRadius);
 
 			int checkRadius = Math.max(spawnRadius * 2, 1);
 			return checkPos.closerThan(spawnPos, checkRadius);
@@ -182,41 +182,41 @@ public class PlayerFunctions {
 	}
 
 	public static BlockPos getSpawnPoint(Level level, Player player) {
-		Vec3 spawnvec = getSpawnVec(level, player);
-		return BlockPos.containing(spawnvec.x, spawnvec.y, spawnvec.z);
+		Vec3 spawnVec = getSpawnVec(level, player);
+		return BlockPos.containing(spawnVec.x, spawnVec.y, spawnVec.z);
 	}
 	public static Vec3 getSpawnVec(Level level, Player player) {
-		ServerPlayer serverplayer = (ServerPlayer)player;
+		ServerPlayer serverPlayer = (ServerPlayer)player;
 		ServerLevel serverLevel = (ServerLevel)level;
 
 		LevelData.RespawnData respawnData = serverLevel.getRespawnData();
 		GlobalPos globalRespawnPos = respawnData.globalPos();
 
-		BlockPos respawnlocation = globalRespawnPos.pos(); // get spawn point
-		Vec3 respawnvec = new Vec3(respawnlocation.getX(), respawnlocation.getY(), respawnlocation.getZ());
+		BlockPos respawnLocation = globalRespawnPos.pos();
+		Vec3 respawnVec = new Vec3(respawnLocation.getX(), respawnLocation.getY(), respawnLocation.getZ());
 
-		RespawnConfig respawnConfig = serverplayer.getRespawnConfig();
+		RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
 		if (respawnConfig != null) {
-			BlockPos bedpos = respawnConfig.respawnData().pos();
-			if (bedpos != null) {
-				TeleportTransition optionalbed = ((ServerPlayer) player).findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
+			BlockPos bedPos = respawnConfig.respawnData().pos();
+			if (bedPos != null) {
+				TeleportTransition bedTransition = ((ServerPlayer) player).findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
 
-				Vec3 bedvec = optionalbed.position();
-				BlockPos bp = BlockPos.containing(bedvec);
-				Iterator<BlockPos> it = BlockPos.betweenClosedStream(bp.getX() - 1, bp.getY() - 1, bp.getZ() - 1, bp.getX() + 1, bp.getY() + 1, bp.getZ() + 1).iterator();
-				while (it.hasNext()) {
-					BlockPos np = it.next();
-					BlockState state = level.getBlockState(np);
+				Vec3 bedVec = bedTransition.position();
+				BlockPos bedVecPos = BlockPos.containing(bedVec);
+				Iterator<BlockPos> nearbyPositions = BlockPos.betweenClosedStream(bedVecPos.getX() - 1, bedVecPos.getY() - 1, bedVecPos.getZ() - 1, bedVecPos.getX() + 1, bedVecPos.getY() + 1, bedVecPos.getZ() + 1).iterator();
+				while (nearbyPositions.hasNext()) {
+					BlockPos nearbyPos = nearbyPositions.next();
+					BlockState state = level.getBlockState(nearbyPos);
 					Block block = state.getBlock();
 					if (block instanceof BedBlock) { // Found bed
-						respawnvec = bedvec;
+						respawnVec = bedVec;
 						break;
 					}
 				}
 			}
 		}
 
-		return respawnvec;
+		return respawnVec;
 	}
 
 	public static InteractionHand getOtherHand(InteractionHand hand) {
@@ -236,107 +236,107 @@ public class PlayerFunctions {
 	// Player Gear Functions
 	public static String getPlayerGearString(Player player) {
 		Level level = player.level();
-		StringBuilder skconfig = new StringBuilder();
+		StringBuilder gearConfig = new StringBuilder();
 
 		ItemStack offhand = player.getItemBySlot(EquipmentSlot.OFFHAND);
 		if (!offhand.isEmpty()) {
-			String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, offhand);
-			skconfig.append("'offhand'" + " : " + "'").append(nbtstring).append("',");
+			String nbtString = ItemFunctions.getNBTStringFromItemStack(level, offhand);
+			gearConfig.append("'offhand'" + " : " + "'").append(nbtString).append("',");
 		}
 		else {
-			skconfig.append("'offhand'" + " : " + "'',");
+			gearConfig.append("'offhand'" + " : " + "'',");
 		}
 
 		ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
 		if (!head.isEmpty()) {
-			String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, head);
-			skconfig.append("\n" + "'head'" + " : " + "'").append(nbtstring).append("',");
+			String nbtString = ItemFunctions.getNBTStringFromItemStack(level, head);
+			gearConfig.append("\n" + "'head'" + " : " + "'").append(nbtString).append("',");
 		}
 		else {
-			skconfig.append("\n" + "'head'" + " : " + "'',");
+			gearConfig.append("\n" + "'head'" + " : " + "'',");
 		}
 
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
 		if (!chest.isEmpty()) {
-			String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, chest);
-			skconfig.append("\n" + "'chest'" + " : " + "'").append(nbtstring).append("',");
+			String nbtString = ItemFunctions.getNBTStringFromItemStack(level, chest);
+			gearConfig.append("\n" + "'chest'" + " : " + "'").append(nbtString).append("',");
 		}
 		else {
-			skconfig.append("\n" + "'chest'" + " : " + "'',");
+			gearConfig.append("\n" + "'chest'" + " : " + "'',");
 		}
 
 		ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
 		if (!legs.isEmpty()) {
-			String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, legs);
-			skconfig.append("\n" + "'legs'" + " : " + "'").append(nbtstring).append("',");
+			String nbtString = ItemFunctions.getNBTStringFromItemStack(level, legs);
+			gearConfig.append("\n" + "'legs'" + " : " + "'").append(nbtString).append("',");
 		}
 		else {
-			skconfig.append("\n" + "'legs'" + " : " + "'',");
+			gearConfig.append("\n" + "'legs'" + " : " + "'',");
 		}
 
 		ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
 		if (!feet.isEmpty()) {
-			String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, feet);
-			skconfig.append("\n" + "'feet'" + " : " + "'").append(nbtstring).append("',");
+			String nbtString = ItemFunctions.getNBTStringFromItemStack(level, feet);
+			gearConfig.append("\n" + "'feet'" + " : " + "'").append(nbtString).append("',");
 		}
 		else {
-			skconfig.append("\n" + "'feet'" + " : " + "'',");
+			gearConfig.append("\n" + "'feet'" + " : " + "'',");
 		}
 
-		Inventory inv = player.getInventory();
+		Inventory inventory = player.getInventory();
 		for (int i=0; i < 36; i++) {
-			ItemStack slot = inv.getItem(i);
+			ItemStack slot = inventory.getItem(i);
 			if (!slot.isEmpty()) {
-				String nbtstring = ItemFunctions.getNBTStringFromItemStack(level, slot);
-				skconfig.append("\n").append(i).append(" : ").append("'").append(nbtstring).append("',");
+				String nbtString = ItemFunctions.getNBTStringFromItemStack(level, slot);
+				gearConfig.append("\n").append(i).append(" : ").append("'").append(nbtString).append("',");
 			}
 			else {
-				skconfig.append("\n").append(i).append(" : '',");
+				gearConfig.append("\n").append(i).append(" : '',");
 			}
 		}
 
-		return skconfig.toString();
+		return gearConfig.toString();
 	}
 
 	public static String getPlayerGearStringFromHashMap(Level level, HashMap<String, ItemStack> gear) {
-		StringBuilder gearstring = new StringBuilder();
+		StringBuilder gearString = new StringBuilder();
 
-		List<String> specialslots = new ArrayList<>(Arrays.asList("offhand", "head", "chest", "legs", "feet"));
-		for (String specialslot : specialslots) {
-			String specialslotstring = "";
-			if (gear.containsKey(specialslot)) {
-				specialslotstring = ItemFunctions.getNBTStringFromItemStack(level, gear.get(specialslot));
+		List<String> specialSlots = new ArrayList<>(Arrays.asList("offhand", "head", "chest", "legs", "feet"));
+		for (String specialSlot : specialSlots) {
+			String specialSlotString = "";
+			if (gear.containsKey(specialSlot)) {
+				specialSlotString = ItemFunctions.getNBTStringFromItemStack(level, gear.get(specialSlot));
 			}
-			if (!gearstring.toString().isEmpty()) {
-				gearstring.append("\n");
+			if (!gearString.toString().isEmpty()) {
+				gearString.append("\n");
 			}
-			gearstring.append("'").append(specialslot).append("'").append(" : ").append("'").append(specialslotstring).append("',");
+			gearString.append("'").append(specialSlot).append("'").append(" : ").append("'").append(specialSlotString).append("',");
 		}
 
-		List<ItemStack> emptyinventory = NonNullList.withSize(36, ItemStack.EMPTY);
-		for (int i = 0; i < emptyinventory.size(); i++) {
-			String itemstring = "";
+		List<ItemStack> emptyInventory = NonNullList.withSize(36, ItemStack.EMPTY);
+		for (int i = 0; i < emptyInventory.size(); i++) {
+			String itemString = "";
 			if (gear.containsKey("" + i)) {
-				itemstring = ItemFunctions.getNBTStringFromItemStack(level, gear.get("" + i));
+				itemString = ItemFunctions.getNBTStringFromItemStack(level, gear.get("" + i));
 			}
-			gearstring.append("\n").append(i).append(" : '").append(itemstring).append("',");
+			gearString.append("\n").append(i).append(" : '").append(itemString).append("',");
 		}
 
-		return gearstring.toString();
+		return gearString.toString();
 	}
 
-	public static void setPlayerGearFromString(Player player, String gearconfig) {
+	public static void setPlayerGearFromString(Player player, String gearConfig) {
 		Level level = player.level();
-		String[] gearspl = gearconfig.split("',[\\r\\n]+");
-		int newlinecount = gearspl.length;
+		String[] gearSplit = gearConfig.split("',[\\r\\n]+");
+		int newLineCount = gearSplit.length;
 
-		if (newlinecount < 40) {
+		if (newLineCount < 40) {
 			Constants.LOG.info("[Error] (Collective) setPlayerGearFromString: The gear config does not contain 40 lines and is invalid.");
 			return;
 		}
 
 		boolean cleared = false;
-		for (String line : gearspl) {
+		for (String line : gearSplit) {
 			line = line.trim();
 			if (line.endsWith(",")) {
 				line = line.substring(0, line.length() - 1);
@@ -345,14 +345,14 @@ public class PlayerFunctions {
 				line = line + "'";
 			}
 
-			String[] lspl = line.split(" : ");
-			if (lspl.length != 2) {
+			String[] lineSplit = line.split(" : ");
+			if (lineSplit.length != 2) {
 				Constants.LOG.info("[Error] (Collective) setPlayerGearFromString: The line {} is invalid.", line);
 				return;
 			}
 
-			String slotstring = lspl[0].replace("'", "");
-			String data = lspl[1];
+			String slotString = lineSplit[0].replace("'", "");
+			String data = lineSplit[1];
 			if (data.startsWith("'")) {
 				data = data.substring(1);
 			}
@@ -393,14 +393,14 @@ public class PlayerFunctions {
 				player.getInventory().clearContent();
 			}
 
-			if (NumberFunctions.isNumeric(slotstring)) {
-				int slot = Integer.parseInt(slotstring);
+			if (NumberFunctions.isNumeric(slotString)) {
+				int slot = Integer.parseInt(slotString);
 				player.getInventory().setItem(slot, itemStack);
 				continue;
 			}
 
 			EquipmentSlot type;
-			switch (slotstring) {
+			switch (slotString) {
 				case "offhand" -> type = EquipmentSlot.OFFHAND;
 				case "head" -> type = EquipmentSlot.HEAD;
 				case "chest" -> type = EquipmentSlot.CHEST;

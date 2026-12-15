@@ -9,9 +9,9 @@ import net.minecraft.world.entity.animal.Animal;
 public class CollectiveAnimalEvents {
 	private CollectiveAnimalEvents() { }
 	 
-	public static final Event<On_Baby_Spawn> PRE_BABY_SPAWN = EventFactory.createArrayBacked(On_Baby_Spawn.class, callbacks -> (world, parentA, parentB, offspring) -> {
+	public static final Event<On_Baby_Spawn> PRE_BABY_SPAWN = EventFactory.createArrayBacked(On_Baby_Spawn.class, callbacks -> (serverLevel, parentA, parentB, offspring) -> {
 		for (On_Baby_Spawn callback : callbacks) {
-			if (!callback.onBabySpawn(world, parentA, parentB, offspring)) {
+			if (!callback.onBabySpawn(serverLevel, parentA, parentB, offspring)) {
 				return false;
 			}
 		}
@@ -21,6 +21,6 @@ public class CollectiveAnimalEvents {
     
 	@FunctionalInterface
 	public interface On_Baby_Spawn {
-		 boolean onBabySpawn(ServerLevel world, Animal parentA, Animal parentB, AgeableMob offspring);
+		 boolean onBabySpawn(ServerLevel serverLevel, Animal parentA, Animal parentB, AgeableMob offspring);
 	}
 }

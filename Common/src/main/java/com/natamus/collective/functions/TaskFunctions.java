@@ -24,21 +24,21 @@ public class TaskFunctions {
 		}
 	}
 
-	public static void enqueueImmediateTask(Level world, Runnable task, boolean allowClient) {
-		if (world.isClientSide() && allowClient) {
+	public static void enqueueImmediateTask(Level level, Runnable task, boolean allowClient) {
+		if (level.isClientSide() && allowClient) {
 			task.run();
 		}
 		else {
-			enqueueTask(world, task, 0);
+			enqueueTask(level, task, 0);
 		}
 	}
 
-	public static void enqueueTask(Level world, Runnable task, int delay) {
-		if (!(world instanceof ServerLevel)) {
+	public static void enqueueTask(Level level, Runnable task, int delay) {
+		if (!(level instanceof ServerLevel)) {
 			return;
 		}
 
-		MinecraftServer server = ((ServerLevel)world).getServer();
+		MinecraftServer server = ((ServerLevel)level).getServer();
 		server.submit(new TickTask(server.getTickCount() + delay, task));
 	}
 }

@@ -27,16 +27,16 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 
 	@Inject(method = "createResult()V", at = @At(value= "TAIL"))
 	public void onCreateAnvilResult(CallbackInfo info) {
-		AnvilMenu anvilmenu = (AnvilMenu)(Object)this;
-		Container inputslots = this.inputSlots;
-		
-		ItemStack left = inputslots.getItem(0);
-		ItemStack right = inputslots.getItem(1);
+		AnvilMenu anvilMenu = (AnvilMenu)(Object)this;
+		Container inputContainer = this.inputSlots;
+
+		ItemStack left = inputContainer.getItem(0);
+		ItemStack right = inputContainer.getItem(1);
 		ItemStack output = this.resultSlots.getItem(0);
 		
 		int baseCost = left.getOrDefault(DataComponents.REPAIR_COST, 0) + (right.isEmpty() ? 0 : right.getOrDefault(DataComponents.REPAIR_COST, 0));
 		
-		Triplet<Integer, Integer, ItemStack> triple = CollectiveAnvilEvents.ANVIL_CHANGE.invoker().onAnvilChange(anvilmenu, left, right, output, itemName, baseCost, this.player);
+		Triplet<Integer, Integer, ItemStack> triple = CollectiveAnvilEvents.ANVIL_CHANGE.invoker().onAnvilChange(anvilMenu, left, right, output, itemName, baseCost, this.player);
 		if (triple == null) {
 			return;
 		}

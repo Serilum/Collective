@@ -20,150 +20,150 @@ import java.util.*;
 
 public class FABFunctions {
 	private static final Map<Block, WeakHashMap<Level, List<BlockPos>>> getMapFromBlock = new HashMap<>();
-	private static final WeakHashMap<Level, Map<Date, BlockPos>> timeoutpositions = new WeakHashMap<>();
+	private static final WeakHashMap<Level, Map<Date, BlockPos>> timeoutPositions = new WeakHashMap<>();
 
 	public static List<BlockEntity> getBlockEntitiesAroundPosition(Level level, BlockPos pos, Integer radius) {
-		List<BlockEntity> blockentities = new ArrayList<>();
+		List<BlockEntity> blockEntities = new ArrayList<>();
 
-		int chunkradius = (int)Math.ceil(radius/16.0);
+		int chunkRadius = (int)Math.ceil(radius/16.0);
 		int chunkPosX = pos.getX() >> 4;
 		int chunkPosZ = pos.getZ() >> 4;
 
-		for (int x = chunkPosX - chunkradius; x <= chunkPosX + chunkradius; x++) {
-			for (int z = chunkPosZ - chunkradius; z <= chunkPosZ + chunkradius; z++) {
+		for (int x = chunkPosX - chunkRadius; x <= chunkPosX + chunkRadius; x++) {
+			for (int z = chunkPosZ - chunkRadius; z <= chunkPosZ + chunkRadius; z++) {
 				if (!level.hasChunk(x, z)) {
 					continue;
 				}
 
 				LevelChunk levelChunk = level.getChunk(x, z);
-				for (BlockEntity be : levelChunk.getBlockEntities().values()) {
-					if (!blockentities.contains(be)) {
-						blockentities.add(be);
+				for (BlockEntity blockEntity : levelChunk.getBlockEntities().values()) {
+					if (!blockEntities.contains(blockEntity)) {
+						blockEntities.add(blockEntity);
 					}
 				}
 			}
 		}
 
-		return blockentities;
+		return blockEntities;
 	}
 
-	public static List<BlockPos> getAllTaggedTileEntityPositionsNearbyEntity(TagKey<Block> tetag, Integer radius, Level level, Entity entity) {
-		return getAllTaggedTileEntityPositionsNearbyPosition(tetag, radius, level, entity.blockPosition());
+	public static List<BlockPos> getAllTaggedTileEntityPositionsNearbyEntity(TagKey<Block> blockTag, Integer radius, Level level, Entity entity) {
+		return getAllTaggedTileEntityPositionsNearbyPosition(blockTag, radius, level, entity.blockPosition());
 	}
 
-	public static List<BlockPos> getAllTaggedTileEntityPositionsNearbyPosition(TagKey<Block> tetag, Integer radius, Level level, BlockPos pos) {
-		List<BlockPos> nearbypositions = new ArrayList<>();
-		List<BlockEntity> blockentities = getBlockEntitiesAroundPosition(level, pos, radius);
+	public static List<BlockPos> getAllTaggedTileEntityPositionsNearbyPosition(TagKey<Block> blockTag, Integer radius, Level level, BlockPos pos) {
+		List<BlockPos> nearbyPositions = new ArrayList<>();
+		List<BlockEntity> blockEntities = getBlockEntitiesAroundPosition(level, pos, radius);
 
-		for (BlockEntity loadedtileentity : blockentities) {
-			BlockState loadedtilestate = loadedtileentity.getBlockState();
-			if (loadedtilestate == null) {
+		for (BlockEntity loadedBlockEntity : blockEntities) {
+			BlockState loadedBlockState = loadedBlockEntity.getBlockState();
+			if (loadedBlockState == null) {
 				continue;
 			}
 
-			if (loadedtilestate.is(tetag)) {
-				BlockPos ltepos = loadedtileentity.getBlockPos();
-				if (ltepos.closerThan(new Vec3i(pos.getX(), pos.getY(), pos.getZ()), radius)) {
-					nearbypositions.add(loadedtileentity.getBlockPos());
+			if (loadedBlockState.is(blockTag)) {
+				BlockPos loadedBlockEntityPos = loadedBlockEntity.getBlockPos();
+				if (loadedBlockEntityPos.closerThan(new Vec3i(pos.getX(), pos.getY(), pos.getZ()), radius)) {
+					nearbyPositions.add(loadedBlockEntity.getBlockPos());
 				}
 			}
 		}
 
-		return nearbypositions;
+		return nearbyPositions;
 	}
 
-	public static List<BlockPos> getAllTileEntityPositionsNearbyEntity(BlockEntityType<?> tetype, Integer radius, Level level, Entity entity) {
-		return getAllTileEntityPositionsNearbyPosition(tetype, radius, level, entity.blockPosition());
+	public static List<BlockPos> getAllTileEntityPositionsNearbyEntity(BlockEntityType<?> blockEntityType, Integer radius, Level level, Entity entity) {
+		return getAllTileEntityPositionsNearbyPosition(blockEntityType, radius, level, entity.blockPosition());
 	}
 
-	public static List<BlockPos> getAllTileEntityPositionsNearbyPosition(BlockEntityType<?> tetype, Integer radius, Level level, BlockPos pos) {
-		List<BlockPos> nearbypositions = new ArrayList<>();
-		List<BlockEntity> blockentities = getBlockEntitiesAroundPosition(level, pos, radius);
+	public static List<BlockPos> getAllTileEntityPositionsNearbyPosition(BlockEntityType<?> blockEntityType, Integer radius, Level level, BlockPos pos) {
+		List<BlockPos> nearbyPositions = new ArrayList<>();
+		List<BlockEntity> blockEntities = getBlockEntitiesAroundPosition(level, pos, radius);
 
-		for (BlockEntity loadedtileentity : blockentities) {
-			BlockEntityType<?> loadedtiletype = loadedtileentity.getType();
-			if (loadedtiletype == null) {
+		for (BlockEntity loadedBlockEntity : blockEntities) {
+			BlockEntityType<?> loadedBlockEntityType = loadedBlockEntity.getType();
+			if (loadedBlockEntityType == null) {
 				continue;
 			}
 
-			if (loadedtiletype.equals(tetype)) {
-				BlockPos ltepos = loadedtileentity.getBlockPos();
-				if (ltepos.closerThan(new Vec3i(pos.getX(), pos.getY(), pos.getZ()), radius)) {
-					nearbypositions.add(loadedtileentity.getBlockPos());
+			if (loadedBlockEntityType.equals(blockEntityType)) {
+				BlockPos loadedBlockEntityPos = loadedBlockEntity.getBlockPos();
+				if (loadedBlockEntityPos.closerThan(new Vec3i(pos.getX(), pos.getY(), pos.getZ()), radius)) {
+					nearbyPositions.add(loadedBlockEntity.getBlockPos());
 				}
 			}
 		}
 
-		return nearbypositions;
+		return nearbyPositions;
 	}
 
-	public static BlockPos getRequestedBlockAroundEntitySpawn(Block rawqueryblock, Integer radius, Double radiusmodifier, Level level, Entity entity) {
-		Block requestedblock = processCommonBlock(rawqueryblock);
-		WeakHashMap<Level, List<BlockPos>> levelblocks = getMap(requestedblock);
+	public static BlockPos getRequestedBlockAroundEntitySpawn(Block rawQueryBlock, Integer radius, Double radiusModifier, Level level, Entity entity) {
+		Block requestedBlock = processCommonBlock(rawQueryBlock);
+		WeakHashMap<Level, List<BlockPos>> levelBlocks = getMap(requestedBlock);
 
-		BlockPos epos = entity.blockPosition();
+		BlockPos entityPos = entity.blockPosition();
 
-		List<BlockPos> currentblocks;
-		BlockPos removeblockpos = null;
+		List<BlockPos> currentBlocks;
+		BlockPos removeBlockPos = null;
 
-		if (levelblocks.containsKey(level)) {
-			currentblocks = levelblocks.get(level);
+		if (levelBlocks.containsKey(level)) {
+			currentBlocks = levelBlocks.get(level);
 
-			List<BlockPos> cbtoremove = new ArrayList<>();
-			for (BlockPos cblock : currentblocks) {
-				if (!level.getChunkSource().hasChunk(cblock.getX() >> 4, cblock.getZ() >> 4)) {
-					cbtoremove.add(cblock);
+			List<BlockPos> currentBlocksToRemove = new ArrayList<>();
+			for (BlockPos currentBlock : currentBlocks) {
+				if (!level.getChunkSource().hasChunk(currentBlock.getX() >> 4, currentBlock.getZ() >> 4)) {
+					currentBlocksToRemove.add(currentBlock);
 					continue;
 				}
-				if (!level.getBlockState(cblock).getBlock().equals(requestedblock)) {
-					cbtoremove.add(cblock);
+				if (!level.getBlockState(currentBlock).getBlock().equals(requestedBlock)) {
+					currentBlocksToRemove.add(currentBlock);
 					continue;
 				}
 
-				if (cblock.closerThan(epos, radius*radiusmodifier)) {
-					return cblock.immutable();
+				if (currentBlock.closerThan(entityPos, radius*radiusModifier)) {
+					return currentBlock.immutable();
 				}
 			}
 
-			if (!cbtoremove.isEmpty()) {
-				for (BlockPos tr : cbtoremove) {
-					currentblocks.remove(tr);
+			if (!currentBlocksToRemove.isEmpty()) {
+				for (BlockPos blockToRemove : currentBlocksToRemove) {
+					currentBlocks.remove(blockToRemove);
 				}
 			}
 		}
 		else {
-			currentblocks = new ArrayList<>();
+			currentBlocks = new ArrayList<>();
 		}
 
 		// Timeout function which prevents too many of the loop through blocks.
 		Map<Date, BlockPos> timeouts;
-		if (timeoutpositions.containsKey(level)) {
-			timeouts = timeoutpositions.get(level);
+		if (timeoutPositions.containsKey(level)) {
+			timeouts = timeoutPositions.get(level);
 
-			List<Date> totoremove = new ArrayList<>();
+			List<Date> timeoutsToRemove = new ArrayList<>();
 			if (!timeouts.isEmpty()) {
 				Date now = new Date();
-				for (Date todate : timeouts.keySet()) {
-					BlockPos toepos = timeouts.get(todate);
-					if (removeblockpos != null) {
-						if (toepos.closerThan(removeblockpos, 64)) {
-							totoremove.add(todate);
+				for (Date timeoutDate : timeouts.keySet()) {
+					BlockPos timeoutPos = timeouts.get(timeoutDate);
+					if (removeBlockPos != null) {
+						if (timeoutPos.closerThan(removeBlockPos, 64)) {
+							timeoutsToRemove.add(timeoutDate);
 						}
 					}
-					long ms = (now.getTime()-todate.getTime());
-					if (ms > CollectiveConfigHandler.findABlockCheckAroundEntitiesDelayMs) {
-						totoremove.add(todate);
+					long millisecondsPassed = (now.getTime()-timeoutDate.getTime());
+					if (millisecondsPassed > CollectiveConfigHandler.findABlockCheckAroundEntitiesDelayMs) {
+						timeoutsToRemove.add(timeoutDate);
 						continue;
 					}
-					if (toepos.closerThan(epos, radius*radiusmodifier)) {
+					if (timeoutPos.closerThan(entityPos, radius*radiusModifier)) {
 						return null;
 					}
 				}
 			}
 
-			if (!totoremove.isEmpty()) {
-				for (Date tr : totoremove) {
-					timeouts.remove(tr);
+			if (!timeoutsToRemove.isEmpty()) {
+				for (Date timeoutToRemove : timeoutsToRemove) {
+					timeouts.remove(timeoutToRemove);
 				}
 			}
 		}
@@ -171,25 +171,25 @@ public class FABFunctions {
 			timeouts = new HashMap<>();
 		}
 
-		if (GlobalVariables.blocksWithTileEntity.containsKey(requestedblock)) {
-			List<BlockEntity> blockentities = getBlockEntitiesAroundPosition(level, epos, radius);
-			BlockEntityType<?> tiletypetofind = GlobalVariables.blocksWithTileEntity.get(requestedblock);
+		if (GlobalVariables.blocksWithTileEntity.containsKey(requestedBlock)) {
+			List<BlockEntity> blockEntities = getBlockEntitiesAroundPosition(level, entityPos, radius);
+			BlockEntityType<?> blockEntityTypeToFind = GlobalVariables.blocksWithTileEntity.get(requestedBlock);
 
-			for (BlockEntity loadedtileentity : blockentities) {
-				BlockEntityType<?> loadedtiletype = loadedtileentity.getType();
-				if (loadedtiletype == null) {
+			for (BlockEntity loadedBlockEntity : blockEntities) {
+				BlockEntityType<?> loadedBlockEntityType = loadedBlockEntity.getType();
+				if (loadedBlockEntityType == null) {
 					continue;
 				}
 
-				if (loadedtiletype.equals(tiletypetofind)) {
-					BlockPos ltepos = loadedtileentity.getBlockPos();
+				if (loadedBlockEntityType.equals(blockEntityTypeToFind)) {
+					BlockPos loadedBlockEntityPos = loadedBlockEntity.getBlockPos();
 
-					if (ltepos.closerThan(epos, radius*radiusmodifier)) {
-						currentblocks.add(ltepos.immutable());
-						levelblocks.put(level, currentblocks);
-						getMapFromBlock.put(requestedblock, levelblocks);
+					if (loadedBlockEntityPos.closerThan(entityPos, radius*radiusModifier)) {
+						currentBlocks.add(loadedBlockEntityPos.immutable());
+						levelBlocks.put(level, currentBlocks);
+						getMapFromBlock.put(requestedBlock, levelBlocks);
 
-						return ltepos.immutable();
+						return loadedBlockEntityPos.immutable();
 					}
 				}
 			}
@@ -199,67 +199,68 @@ public class FABFunctions {
 			for (int x = -r; x < r; x++) {
 				for (int y = -r; y < r; y++) {
 					for (int z = -r; z < r; z++) {
-						BlockPos cpos = epos.east(x).north(y).above(z);
-						BlockState state = level.getBlockState(cpos);
-						if (state.getBlock().equals(requestedblock)) {
-							currentblocks.add(cpos.immutable());
-							levelblocks.put(level, currentblocks);
-							getMapFromBlock.put(requestedblock, levelblocks);
+						BlockPos checkPos = entityPos.east(x).north(y).above(z);
+						BlockState state = level.getBlockState(checkPos);
+						if (state.getBlock().equals(requestedBlock)) {
+							currentBlocks.add(checkPos.immutable());
+							levelBlocks.put(level, currentBlocks);
+							getMapFromBlock.put(requestedBlock, levelBlocks);
 
-							return cpos.immutable();
+							return checkPos.immutable();
 						}
 					}
 				}
 			}
 		}
 
-		timeouts.put(new Date(), epos.immutable());
-		timeoutpositions.put(level, timeouts);
+		timeouts.put(new Date(), entityPos.immutable());
+		timeoutPositions.put(level, timeouts);
 		return null;
 	}
 
-	public static BlockPos updatePlacedBlock(Block requestedblock, BlockPos bpos, Level level) {
-		BlockState state = level.getBlockState(bpos);
-		if (state.getBlock().equals(requestedblock)) {
-			WeakHashMap<Level, List<BlockPos>> levelblocks = getMap(requestedblock);
+	public static BlockPos updatePlacedBlock(Block requestedBlock, BlockPos blockPos, Level level) {
+		BlockState state = level.getBlockState(blockPos);
+		if (state.getBlock().equals(requestedBlock)) {
+			WeakHashMap<Level, List<BlockPos>> levelBlocks = getMap(requestedBlock);
 
-			List<BlockPos> currentblocks;
-			if (levelblocks.containsKey(level)) {
-				currentblocks = levelblocks.get(level);
+			List<BlockPos> currentBlocks;
+			if (levelBlocks.containsKey(level)) {
+				currentBlocks = levelBlocks.get(level);
 			}
 			else {
-				currentblocks = new ArrayList<>();
+				currentBlocks = new ArrayList<>();
 			}
 
-			if (!currentblocks.contains(bpos)) {
-				currentblocks.add(bpos);
-				levelblocks.put(level, currentblocks);
-				getMapFromBlock.put(requestedblock, levelblocks);
+			if (!currentBlocks.contains(blockPos)) {
+				currentBlocks.add(blockPos);
+				levelBlocks.put(level, currentBlocks);
+				getMapFromBlock.put(requestedBlock, levelBlocks);
 			}
-			return bpos;
+			return blockPos;
 		}
 
 		return null;
 	}
 
 	// Internal util functions
-	private static WeakHashMap<Level,List<BlockPos>> getMap(Block requestedblock) {
-		WeakHashMap<Level, List<BlockPos>> levelblocks;
-		if (getMapFromBlock.containsKey(requestedblock)) {
-			levelblocks = getMapFromBlock.get(requestedblock);
+	private static WeakHashMap<Level,List<BlockPos>> getMap(Block requestedBlock) {
+		WeakHashMap<Level, List<BlockPos>> levelBlocks;
+		if (getMapFromBlock.containsKey(requestedBlock)) {
+			levelBlocks = getMapFromBlock.get(requestedBlock);
 		}
 		else {
-			levelblocks = new WeakHashMap<>();
+			levelBlocks = new WeakHashMap<>();
 		}
-		return levelblocks;
+
+		return levelBlocks;
 	}
 
-	private static Block processCommonBlock(Block requestedblock) {
-		Block blocktoreturn = requestedblock;
-		if (requestedblock instanceof StandingSignBlock || requestedblock instanceof WallSignBlock) {
-			blocktoreturn = Blocks.OAK_SIGN;
+	private static Block processCommonBlock(Block requestedBlock) {
+		Block blockToReturn = requestedBlock;
+		if (requestedBlock instanceof StandingSignBlock || requestedBlock instanceof WallSignBlock) {
+			blockToReturn = Blocks.OAK_SIGN;
 		}
 
-		return blocktoreturn;
+		return blockToReturn;
 	}
 }

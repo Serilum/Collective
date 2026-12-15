@@ -10,9 +10,9 @@ import oshi.util.tuples.Triplet;
 public class CollectiveAnvilEvents {
 	private CollectiveAnvilEvents() { }
 	 
-	public static final Event<Anvil_Change> ANVIL_CHANGE = EventFactory.createArrayBacked(Anvil_Change.class, callbacks -> (anvilmenu, left, right, output, itemName, baseCost, player) -> {
+	public static final Event<Anvil_Change> ANVIL_CHANGE = EventFactory.createArrayBacked(Anvil_Change.class, callbacks -> (anvilMenu, left, right, output, itemName, baseCost, player) -> {
 		for (Anvil_Change callback : callbacks) {
-			Triplet<Integer, Integer, ItemStack> triple = callback.onAnvilChange(anvilmenu, left, right, output, itemName, baseCost, player);
+			Triplet<Integer, Integer, ItemStack> triple = callback.onAnvilChange(anvilMenu, left, right, output, itemName, baseCost, player);
 			if (triple != null) {
 				return triple;
 			}
@@ -23,6 +23,6 @@ public class CollectiveAnvilEvents {
     
 	@FunctionalInterface
 	public interface Anvil_Change {
-		 Triplet<Integer, Integer, ItemStack> onAnvilChange(AnvilMenu anvilmenu, ItemStack left, ItemStack right, ItemStack output, String itemName, int baseCost, Player player);
+		 Triplet<Integer, Integer, ItemStack> onAnvilChange(AnvilMenu anvilMenu, ItemStack left, ItemStack right, ItemStack output, String itemName, int baseCost, Player player);
 	}
 }

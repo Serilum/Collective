@@ -20,16 +20,16 @@ public class SchematicFunctions {
 		CompoundTag compoundTag;
 		try {
 			compoundTag = NbtIo.read(dataInputStream, NbtAccounter.unlimitedHeap());
-		} catch (Throwable t1) {
+		} catch (Throwable readThrowable) {
 			if (dataInputStream != null) {
 				try {
 					dataInputStream.close();
-				} catch (Throwable t2) {
-					t1.addSuppressed(t2);
+				} catch (Throwable closeThrowable) {
+					readThrowable.addSuppressed(closeThrowable);
 				}
 			}
 
-			throw t1;
+			throw readThrowable;
 		}
 
 		if (dataInputStream != null) {
