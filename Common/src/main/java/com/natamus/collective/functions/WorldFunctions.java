@@ -22,8 +22,8 @@ public class WorldFunctions {
 		return (int)serverLevel.getDayTime();
 	}
 	public static int getTotalDaysPassed(ServerLevel serverLevel) {
-		int currenttime = getTotalTimePassed(serverLevel);
-		return (int)Math.floor((double)currenttime/24000);
+		int currentTime = getTotalTimePassed(serverLevel);
+		return (int)Math.floor((double)currentTime/24000);
 	}
 	public static int getWorldTime(ServerLevel serverLevel) {
 		return getTotalTimePassed(serverLevel) - (getTotalDaysPassed(serverLevel)*24000);
@@ -59,8 +59,8 @@ public class WorldFunctions {
 		return getWorldPath(serverLevel.getServer());
 	}
 	public static String getWorldPath(MinecraftServer minecraftServer) {
-		String worldpath = minecraftServer.getWorldPath(LevelResource.ROOT).toString();
-		return worldpath.substring(0, worldpath.length() - 2);
+		String worldPath = minecraftServer.getWorldPath(LevelResource.ROOT).toString();
+		return worldPath.substring(0, worldPath.length() - 2);
 	}
 
 	public static String getWorldFolderName(ServerLevel serverLevel) {

@@ -69,7 +69,7 @@ public class BlockPosFunctions {
 	}
 
 	// START: RECURSIVE GET BLOCKS
-	private static final HashMap<BlockPos, Integer> rgnbcount = new HashMap<BlockPos, Integer>();
+	private static final HashMap<BlockPos, Integer> blockSearchSteps = new HashMap<BlockPos, Integer>();
 
 	public static List<BlockPos> getBlocksNextToEachOther(Level level, BlockPos startPos, List<Block> possibleBlocks) {
 		return getBlocksNextToEachOther(level, startPos, possibleBlocks, 50);
@@ -82,29 +82,29 @@ public class BlockPosFunctions {
 			checkedBlocks.add(startPos);
 		}
 
-		rgnbcount.put(startPos.immutable(), 0);
+		blockSearchSteps.put(startPos.immutable(), 0);
 		recursiveGetNextBlocks(level, startPos, startPos, possibleBlocks, blocksAround, checkedBlocks, maxDistance);
 		return blocksAround;
 	}
 	private static void recursiveGetNextBlocks(Level level, BlockPos startPos, BlockPos pos, List<Block> possibleBlocks, List<BlockPos> blocksAround, List<BlockPos> checkedBlocks, int maxDistance) {
-		int rgnbc = rgnbcount.get(startPos);
-		if (rgnbc > 100) {
+		int searchSteps = blockSearchSteps.get(startPos);
+		if (searchSteps > 100) {
 			return;
 		}
-		rgnbcount.put(startPos, rgnbc + 1);
+		blockSearchSteps.put(startPos, searchSteps + 1);
 
-		List<BlockPos> possibleBlocksaround = getBlocksAround(pos, true);
-		for (BlockPos pba : possibleBlocksaround) {
-			if (checkedBlocks.contains(pba)) {
+		List<BlockPos> possibleBlocksAround = getBlocksAround(pos, true);
+		for (BlockPos blockAround : possibleBlocksAround) {
+			if (checkedBlocks.contains(blockAround)) {
 				continue;
 			}
-			checkedBlocks.add(pba);
+			checkedBlocks.add(blockAround);
 
-			if (possibleBlocks.contains(level.getBlockState(pba).getBlock())) {
-				if (!blocksAround.contains(pba)) {
-					blocksAround.add(pba);
-					if (BlockPosFunctions.withinDistance(startPos, pba, maxDistance)) {
-						recursiveGetNextBlocks(level, startPos, pba, possibleBlocks, blocksAround, checkedBlocks, maxDistance);
+			if (possibleBlocks.contains(level.getBlockState(blockAround).getBlock())) {
+				if (!blocksAround.contains(blockAround)) {
+					blocksAround.add(blockAround);
+					if (BlockPosFunctions.withinDistance(startPos, blockAround, maxDistance)) {
+						recursiveGetNextBlocks(level, startPos, blockAround, possibleBlocks, blocksAround, checkedBlocks, maxDistance);
 					}
 				}
 			}
@@ -112,7 +112,7 @@ public class BlockPosFunctions {
 	}
 
 
-	private static final HashMap<BlockPos, Integer> rgnbtcount = new HashMap<BlockPos, Integer>();
+	private static final HashMap<BlockPos, Integer> tagSearchSteps = new HashMap<BlockPos, Integer>();
 
 	public static List<BlockPos> getBlocksNextToEachOtherTag(Level level, BlockPos startPos, List<TagKey<Block>> possibleBlockTags) {
 		return getBlocksNextToEachOtherTag(level, startPos, possibleBlockTags, 50);
@@ -130,31 +130,31 @@ public class BlockPosFunctions {
 			}
 		}
 
-		rgnbtcount.put(startPos.immutable(), 0);
+		tagSearchSteps.put(startPos.immutable(), 0);
 		recursiveGetNextBlocksTag(level, startPos, startPos, possibleBlockTags, blocksAround, checkedBlocks, maxDistance);
 		return blocksAround;
 	}
 	private static void recursiveGetNextBlocksTag(Level level, BlockPos startPos, BlockPos pos, List<TagKey<Block>> possibleBlockTags, List<BlockPos> blocksAround, List<BlockPos> checkedBlocks, int maxDistance) {
-		int rgnbc = rgnbtcount.get(startPos);
-		if (rgnbc > 100) {
+		int searchSteps = tagSearchSteps.get(startPos);
+		if (searchSteps > 100) {
 			return;
 		}
-		rgnbtcount.put(startPos, rgnbc + 1);
+		tagSearchSteps.put(startPos, searchSteps + 1);
 
-		List<BlockPos> possibleBlocksaround = getBlocksAround(pos, true);
-		for (BlockPos pba : possibleBlocksaround) {
-			if (checkedBlocks.contains(pba)) {
+		List<BlockPos> possibleBlocksAround = getBlocksAround(pos, true);
+		for (BlockPos blockAround : possibleBlocksAround) {
+			if (checkedBlocks.contains(blockAround)) {
 				continue;
 			}
-			checkedBlocks.add(pba);
+			checkedBlocks.add(blockAround);
 
-			BlockState pbaState = level.getBlockState(pba);
+			BlockState blockAroundState = level.getBlockState(blockAround);
 			for (TagKey<Block> blockTagKey : possibleBlockTags) {
-				if (pbaState.is(blockTagKey)) {
-					if (!blocksAround.contains(pba)) {
-						blocksAround.add(pba);
-						if (BlockPosFunctions.withinDistance(startPos, pba, maxDistance)) {
-							recursiveGetNextBlocksTag(level, startPos, pba, possibleBlockTags, blocksAround, checkedBlocks, maxDistance);
+				if (blockAroundState.is(blockTagKey)) {
+					if (!blocksAround.contains(blockAround)) {
+						blocksAround.add(blockAround);
+						if (BlockPosFunctions.withinDistance(startPos, blockAround, maxDistance)) {
+							recursiveGetNextBlocksTag(level, startPos, blockAround, possibleBlockTags, blocksAround, checkedBlocks, maxDistance);
 						}
 					}
 					break;
@@ -164,7 +164,7 @@ public class BlockPosFunctions {
 	}
 
 
-	private static final HashMap<BlockPos, Integer> rgnbmcount = new HashMap<BlockPos, Integer>();
+	private static final HashMap<BlockPos, Integer> materialSearchSteps = new HashMap<BlockPos, Integer>();
 
 	public static List<BlockPos> getBlocksNextToEachOtherMaterial(Level level, BlockPos startPos, List<MapColor> possibleMaterials) {
 		return getBlocksNextToEachOtherMaterial(level, startPos, possibleMaterials, 50);
@@ -177,29 +177,29 @@ public class BlockPosFunctions {
 			checkedBlocks.add(startPos);
 		}
 
-		rgnbmcount.put(startPos.immutable(), 0);
+		materialSearchSteps.put(startPos.immutable(), 0);
 		recursiveGetNextBlocksMaterial(level, startPos, startPos, possibleMaterials, blocksAround, checkedBlocks, maxDistance);
 		return blocksAround;
 	}
 	private static void recursiveGetNextBlocksMaterial(Level level, BlockPos startPos, BlockPos pos, List<MapColor> possibleMaterials, List<BlockPos> blocksAround, List<BlockPos> checkedBlocks, int maxDistance) {
-		int rgnbmc = rgnbmcount.get(startPos);
-		if (rgnbmc > 100) {
+		int searchSteps = materialSearchSteps.get(startPos);
+		if (searchSteps > 100) {
 			return;
 		}
-		rgnbmcount.put(startPos, rgnbmc + 1);
+		materialSearchSteps.put(startPos, searchSteps + 1);
 
-		List<BlockPos> possibleBlocksaround = getBlocksAround(pos, true);
-		for (BlockPos pba : possibleBlocksaround) {
-			if (checkedBlocks.contains(pba)) {
+		List<BlockPos> possibleBlocksAround = getBlocksAround(pos, true);
+		for (BlockPos blockAround : possibleBlocksAround) {
+			if (checkedBlocks.contains(blockAround)) {
 				continue;
 			}
-			checkedBlocks.add(pba);
+			checkedBlocks.add(blockAround);
 
-			if (possibleMaterials.contains(level.getBlockState(pba).getMapColor(level, pba))) {
-				if (!blocksAround.contains(pba)) {
-					blocksAround.add(pba);
-					if (BlockPosFunctions.withinDistance(startPos, pba, maxDistance)) {
-						recursiveGetNextBlocksMaterial(level, startPos, pba, possibleMaterials, blocksAround, checkedBlocks, maxDistance);
+			if (possibleMaterials.contains(level.getBlockState(blockAround).getMapColor(level, blockAround))) {
+				if (!blocksAround.contains(blockAround)) {
+					blocksAround.add(blockAround);
+					if (BlockPosFunctions.withinDistance(startPos, blockAround, maxDistance)) {
+						recursiveGetNextBlocksMaterial(level, startPos, blockAround, possibleMaterials, blocksAround, checkedBlocks, maxDistance);
 					}
 				}
 			}
@@ -245,8 +245,8 @@ public class BlockPosFunctions {
 			for (int y = lowestY; y < maxHeight; y++) {
 				BlockState blockState = serverLevel.getBlockState(pos);
 				if (blockState.getBlock().equals(Blocks.AIR)) {
-					BlockState upstate = serverLevel.getBlockState(pos.above());
-					if (upstate.getBlock().equals(Blocks.AIR)) {
+					BlockState upState = serverLevel.getBlockState(pos.above());
+					if (upState.getBlock().equals(Blocks.AIR)) {
 						returnPos = pos.immutable();
 						break;
 					}
@@ -700,24 +700,24 @@ public class BlockPosFunctions {
 			return null;
 		}
 
-		BlockPos spawnpos = null;
+		BlockPos spawnPos = null;
 		for (int y = serverLevel.getHeight()-1; y > 0; y--) {
-			BlockPos checkpos = new BlockPos(villagePos.getX(), y, villagePos.getZ());
-			if (serverLevel.getBlockState(checkpos).getBlock().equals(Blocks.AIR)) {
+			BlockPos checkPos = new BlockPos(villagePos.getX(), y, villagePos.getZ());
+			if (serverLevel.getBlockState(checkPos).getBlock().equals(Blocks.AIR)) {
 				continue;
 			}
-			spawnpos = checkpos.above().immutable();
+			spawnPos = checkPos.above().immutable();
 			break;
 		}
 
-		return spawnpos;
+		return spawnPos;
 	}
 
 	public static BlockPos getBlockPlayerIsLookingAt(Level level, Player player, boolean stopOnLiquid) {
-		HitResult raytraceresult = RayTraceFunctions.rayTrace(level, player, stopOnLiquid);
-		double posX = raytraceresult.getLocation().x;
-		double posY = Math.floor(raytraceresult.getLocation().y);
-		double posZ = raytraceresult.getLocation().z;
+		HitResult rayTraceResult = RayTraceFunctions.rayTrace(level, player, stopOnLiquid);
+		double posX = rayTraceResult.getLocation().x;
+		double posY = Math.floor(rayTraceResult.getLocation().y);
+		double posZ = rayTraceResult.getLocation().z;
 
 		return BlockPos.containing(posX, posY, posZ);
 	}
@@ -774,12 +774,12 @@ public class BlockPosFunctions {
 
 		int outputRegionX, outputRegionZ;
 
-		String[] cursspl = closestUngeneratedRegionString.split("\\.");
+		String[] regionSplit = closestUngeneratedRegionString.split("\\.");
 		try {
-			outputRegionX = Integer.parseInt(cursspl[0]);
-			outputRegionZ = Integer.parseInt(cursspl[1]);
+			outputRegionX = Integer.parseInt(regionSplit[0]);
+			outputRegionZ = Integer.parseInt(regionSplit[1]);
 		}
-		catch (NumberFormatException ex) {
+		catch (NumberFormatException ignored) {
 			return null;
 		}
 

@@ -14,10 +14,10 @@ import java.util.List;
 public class ConfigServerRequestPacket {
 	public static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath(CollectiveReference.MOD_ID, "config_server_request");
 
-	public final String modid;
+	public final String modId;
 
-	public ConfigServerRequestPacket(String modid) {
-		this.modid = modid;
+	public ConfigServerRequestPacket(String modId) {
+		this.modId = modId;
 	}
 
 	public static ConfigServerRequestPacket decode(FriendlyByteBuf buf) {
@@ -25,7 +25,7 @@ public class ConfigServerRequestPacket {
 	}
 
 	public void encode(FriendlyByteBuf buf) {
-		buf.writeUtf(modid);
+		buf.writeUtf(modId);
 	}
 
 	public static void handle(PacketContext<ConfigServerRequestPacket> ctx) {
@@ -33,11 +33,11 @@ public class ConfigServerRequestPacket {
 			return;
 		}
 
-		String modid = ctx.message().modid;
-		List<String> parts = PacketParts.split(DuskConfigServerConfig.getServerConfig(player, modid), ConfigServerValuesPacket.partLength);
+		String modId = ctx.message().modId;
+		List<String> parts = PacketParts.split(DuskConfigServerConfig.getServerConfig(player, modId), ConfigServerValuesPacket.partLength);
 		for (int i = 0; i < parts.size(); i++) {
 			boolean isLastPart = i == parts.size() - 1;
-			Dispatcher.sendToClient(new ConfigServerValuesPacket(modid, parts.get(i), isLastPart), player);
+			Dispatcher.sendToClient(new ConfigServerValuesPacket(modId, parts.get(i), isLastPart), player);
 		}
 	}
 }

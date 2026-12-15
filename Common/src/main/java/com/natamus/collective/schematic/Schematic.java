@@ -54,20 +54,20 @@ public class Schematic {
 
 		String type = "";
 		try {
-			CompoundTag nbtdata = SchematicFunctions.readCompressed(inputStream);
+			CompoundTag nbtData = SchematicFunctions.readCompressed(inputStream);
 			inputStream.close();
 
-			if (nbtdata.contains("Schematic")) {
-				nbtdata = nbtdata.getCompound("Schematic");
+			if (nbtData.contains("Schematic")) {
+				nbtData = nbtData.getCompound("Schematic");
 			}
 
-			if (nbtdata.contains("Length")) {
-				width = nbtdata.getShort("Width");
-				height = nbtdata.getShort("Height");
-				length = nbtdata.getShort("Length");
+			if (nbtData.contains("Length")) {
+				width = nbtData.getShort("Width");
+				height = nbtData.getShort("Height");
+				length = nbtData.getShort("Length");
 			}
 			else {
-				ListTag sizeList = nbtdata.getList("size", Tag.TAG_INT);
+				ListTag sizeList = nbtData.getList("size", Tag.TAG_INT);
 				width = (short)sizeList.getInt(0);
 				height = (short)sizeList.getInt(1);
 				length = (short)sizeList.getInt(2);
@@ -75,10 +75,10 @@ public class Schematic {
 
 			size = width * height * length;
 
-			if (nbtdata.contains("entities")) {
+			if (nbtData.contains("entities")) {
 				type = "nbt";
 			}
-			else if (nbtdata.contains("DataVersion") || nbtdata.contains("BlockData")) {
+			else if (nbtData.contains("DataVersion") || nbtData.contains("BlockData")) {
 				type = "schem";
 			}
 			else {
@@ -94,38 +94,38 @@ public class Schematic {
 
 					byte[] blockDataRaw;
 					CompoundTag palette;
-					ListTag tileentitynbtlist;
+					ListTag blockEntitiesNBTList;
 					Vec3 entityPositionOrigin = Vec3.ZERO;
 					boolean blockEntityDataIsNested = false;
 
-					if (nbtdata.getInt("Version") <= 2) {
-						blockDataRaw = nbtdata.getByteArray("BlockData");
-						palette = nbtdata.getCompound("Palette");
+					if (nbtData.getInt("Version") <= 2) {
+						blockDataRaw = nbtData.getByteArray("BlockData");
+						palette = nbtData.getCompound("Palette");
 
-						tileentitynbtlist = nbtdata.getList("BlockEntities", Tag.TAG_COMPOUND);
-						if (tileentitynbtlist.isEmpty()) {
-							tileentitynbtlist = nbtdata.getList("TileEntities", Tag.TAG_COMPOUND);
+						blockEntitiesNBTList = nbtData.getList("BlockEntities", Tag.TAG_COMPOUND);
+						if (blockEntitiesNBTList.isEmpty()) {
+							blockEntitiesNBTList = nbtData.getList("TileEntities", Tag.TAG_COMPOUND);
 						}
 
-						CompoundTag offsetCompoundTag = nbtdata.getCompound("Metadata");
+						CompoundTag offsetCompoundTag = nbtData.getCompound("Metadata");
 						offsetX = offsetCompoundTag.getInt("WEOffsetX");
 						offsetY = offsetCompoundTag.getInt("WEOffsetY");
 						offsetZ = offsetCompoundTag.getInt("WEOffsetZ");
 
-						if (nbtdata.contains("Offset")) {
-							int[] minimumPoint = nbtdata.getIntArray("Offset");
+						if (nbtData.contains("Offset")) {
+							int[] minimumPoint = nbtData.getIntArray("Offset");
 							entityPositionOrigin = new Vec3(minimumPoint[0], minimumPoint[1], minimumPoint[2]);
 						}
 					}
 					else {
-						CompoundTag blocksCompoundTag = nbtdata.getCompound("Blocks");
+						CompoundTag blocksCompoundTag = nbtData.getCompound("Blocks");
 
 						blockDataRaw = blocksCompoundTag.getByteArray("Data");
 						palette = blocksCompoundTag.getCompound("Palette");
-						tileentitynbtlist = blocksCompoundTag.getList("BlockEntities", Tag.TAG_COMPOUND);
+						blockEntitiesNBTList = blocksCompoundTag.getList("BlockEntities", Tag.TAG_COMPOUND);
 						blockEntityDataIsNested = true;
 
-						int[] offsetArray = nbtdata.getIntArray("Offset");
+						int[] offsetArray = nbtData.getIntArray("Offset");
 
 						offsetX = offsetArray[0];
 						offsetY = offsetArray[1];
@@ -154,8 +154,8 @@ public class Schematic {
 					}
 
 					this.palette = new HashMap<>();
-					for (String k : palette.getAllKeys()) {
-						this.palette.put(palette.getInt(k), k);
+					for (String paletteKey : palette.getAllKeys()) {
+						this.palette.put(palette.getInt(paletteKey), paletteKey);
 					}
 
 					int counter = 0;
@@ -179,15 +179,15 @@ public class Schematic {
 
 					this.blockEntities = new ArrayList<>();
 
-					for (int t = 0; t < tileentitynbtlist.size(); t++) {
-						CompoundTag blockEntityCompound = tileentitynbtlist.getCompound(t);
+					for (int t = 0; t < blockEntitiesNBTList.size(); t++) {
+						CompoundTag blockEntityCompound = blockEntitiesNBTList.getCompound(t);
 						if (blockEntityDataIsNested) {
 							blockEntityCompound = getFlattenedBlockEntityData(blockEntityCompound);
 						}
 						this.blockEntities.add(blockEntityCompound);
 					}
 
-					ListTag entitiesNBTList = nbtdata.getList("Entities", Tag.TAG_COMPOUND);
+					ListTag entitiesNBTList = nbtData.getList("Entities", Tag.TAG_COMPOUND);
 					for (int entityIndex = 0; entityIndex < entitiesNBTList.size(); entityIndex++) {
 						CompoundTag schemEntityCompound = entitiesNBTList.getCompound(entityIndex);
 
@@ -199,13 +199,13 @@ public class Schematic {
 					return;
 				}
 				case "schematic" -> {
-					byte[] blockIDs_byte = nbtdata.getByteArray("Blocks");
+					byte[] blockIDs_byte = nbtData.getByteArray("Blocks");
 					int[] blockIDs = new int[size];
 					for (int x = 0; x < blockIDs_byte.length; x++) {
 						blockIDs[x] = Byte.toUnsignedInt(blockIDs_byte[x]);
 					}
 
-					byte[] metadata = nbtdata.getByteArray("Data");
+					byte[] metadata = nbtData.getByteArray("Data");
 					Map<Integer, BlockState> legacyBlockStates = getLegacyBlockStates(blockRegistry, blockIDs, metadata);
 
 					int counter = 0;
@@ -220,11 +220,11 @@ public class Schematic {
 						}
 					}
 
-					ListTag tileentitynbtlist = nbtdata.getList("TileEntities", Tag.TAG_COMPOUND);
+					ListTag blockEntitiesNBTList = nbtData.getList("TileEntities", Tag.TAG_COMPOUND);
 					this.blockEntities = new ArrayList<>();
 
-					for (int i = 0; i < tileentitynbtlist.size(); i++) {
-						CompoundTag compound = tileentitynbtlist.getCompound(i);
+					for (int i = 0; i < blockEntitiesNBTList.size(); i++) {
+						CompoundTag compound = blockEntitiesNBTList.getCompound(i);
 						int i0 = compound.getInt("x");
 						int i1 = compound.getInt("y");
 						int i2 = compound.getInt("z");
@@ -232,16 +232,16 @@ public class Schematic {
 						this.blockEntities.add(compound);
 					}
 
-					offsetX = nbtdata.getInt("WEOffsetX");
-					offsetY = nbtdata.getInt("WEOffsetY");
-					offsetZ = nbtdata.getInt("WEOffsetZ");
+					offsetX = nbtData.getInt("WEOffsetX");
+					offsetY = nbtData.getInt("WEOffsetY");
+					offsetZ = nbtData.getInt("WEOffsetZ");
 
 					parsedCorrectly = true;
 					return;
 				}
 				case "nbt" -> {
-					nbtdata = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), nbtdata, NbtUtils.getDataVersion(nbtdata, 500));
-					ListTag paletteNBTList = nbtdata.getList("palette", Tag.TAG_COMPOUND);
+					nbtData = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), nbtData, NbtUtils.getDataVersion(nbtData, 500));
+					ListTag paletteNBTList = nbtData.getList("palette", Tag.TAG_COMPOUND);
 
 					this.palette = new HashMap<>();
 					for (int i = 0; i < paletteNBTList.size(); i++) {
@@ -250,7 +250,7 @@ public class Schematic {
 
 					this.blockEntities = new ArrayList<>();
 
-					ListTag blocksNBTList = nbtdata.getList("blocks", Tag.TAG_COMPOUND);
+					ListTag blocksNBTList = nbtData.getList("blocks", Tag.TAG_COMPOUND);
 					for (int i = 0; i < blocksNBTList.size(); i++) {
 						CompoundTag compound = blocksNBTList.getCompound(i);
 
@@ -273,7 +273,7 @@ public class Schematic {
 						}
 					}
 
-					ListTag entitiesNBTList = nbtdata.getList("entities", Tag.TAG_COMPOUND);
+					ListTag entitiesNBTList = nbtData.getList("entities", Tag.TAG_COMPOUND);
 					for (int i = 0; i < entitiesNBTList.size(); i++) {
 						CompoundTag compound = entitiesNBTList.getCompound(i);
 
@@ -441,9 +441,9 @@ public class Schematic {
 
 	public CompoundTag getTileEntity(BlockPos pos) {
 		for (CompoundTag compound : this.blockEntities) {
-			int[] pos1 = compound.getIntArray("Pos");
+			int[] storedPos = compound.getIntArray("Pos");
 
-			if (pos1[0] == pos.getX() && pos1[1] == pos.getY() && pos1[2] == pos.getZ()) {
+			if (storedPos[0] == pos.getX() && storedPos[1] == pos.getY() && storedPos[2] == pos.getZ()) {
 				return compound;
 			}
 		}

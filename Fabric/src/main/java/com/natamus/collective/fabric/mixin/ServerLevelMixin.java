@@ -27,8 +27,8 @@ public class ServerLevelMixin {
 
 	@Inject(method = "addEntity(Lnet/minecraft/world/entity/Entity;)Z", at = @At(value = "HEAD"), cancellable = true)
 	private void serverLevel_addEntity(Entity entity, CallbackInfoReturnable<Boolean> ci) {
-		Level world = entity.getCommandSenderWorld();
-		if (!CollectiveEntityEvents.PRE_ENTITY_JOIN_WORLD.invoker().onPreSpawn(world, entity)) {
+		Level level = entity.getCommandSenderWorld();
+		if (!CollectiveEntityEvents.PRE_ENTITY_JOIN_WORLD.invoker().onPreSpawn(level, entity)) {
 			ci.setReturnValue(false);
 		}
 	}

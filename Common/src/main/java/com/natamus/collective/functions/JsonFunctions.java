@@ -13,8 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 
 public class JsonFunctions {
-	public static HashMap<String, String> JsonStringToHashMap(String jsonstring) {
-		return new Gson().fromJson(jsonstring, new TypeToken<HashMap<String, String>>(){}.getType());
+	public static HashMap<String, String> JsonStringToHashMap(String jsonString) {
+		return new Gson().fromJson(jsonString, new TypeToken<HashMap<String, String>>(){}.getType());
 	}
 	
 	public static String HashMapToJsonString(HashMap<String, String> map) {
@@ -38,7 +38,7 @@ public class JsonFunctions {
 		try {
 			jsonElement = getJsonElementFromFile(folder, fileName);
 		}
-		catch (IOException ex) {
+		catch (IOException ignored) {
 			Constants.LOG.warn("IOException while trying to parse JSON file: " + folder + fileName);
 			return stringList;
 		}
@@ -59,13 +59,13 @@ public class JsonFunctions {
 			return stringList;
 		}
 
-		for (JsonElement jE : jsonArray.asList()) {
+		for (JsonElement arrayElement : jsonArray.asList()) {
 			try {
-				String stringElement = jE.getAsString();
+				String stringElement = arrayElement.getAsString();
 				stringList.add(stringElement);
 			}
-			catch (Exception ex) {
-				Constants.LOG.warn("Unable to parse '" + jE.toString() + "' as a String Element.");
+			catch (Exception ignored) {
+				Constants.LOG.warn("Unable to parse '" + arrayElement.toString() + "' as a String Element.");
 			}
 		}
 

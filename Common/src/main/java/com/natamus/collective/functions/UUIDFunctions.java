@@ -11,10 +11,10 @@ public class UUIDFunctions {
 		return UndashedUuid.fromStringLenient(uuidString);
 	}
 
-	public static List<Integer> oldIdToIntArray(String oldid) {
-		String oldidfull = oldid.replace("-", "");
+	public static List<Integer> oldIdToIntArray(String oldId) {
+		String oldIdFull = oldId.replace("-", "");
 
-		return getIntegerParts(oldidfull, 8);
+		return getIntegerParts(oldIdFull, 8);
 		//return getConvertedUUID(parts.toArray(new Integer[parts.size()]));
 	}
 	
@@ -34,9 +34,10 @@ public class UUIDFunctions {
 	
 	private static List<Integer> getIntegerParts(String string, int partitionSize) {
 		List<Integer> parts = new ArrayList<Integer>();
-		int len = string.length();
-		for (int i=0; i<len; i+=partitionSize) {
-			parts.add(partToDecimalValue(string.substring(i, Math.min(len, i + partitionSize))));
+		int length = string.length();
+
+		for (int i=0; i<length; i+=partitionSize) {
+			parts.add(partToDecimalValue(string.substring(i, Math.min(length, i + partitionSize))));
 		}
 		return parts;
 	}

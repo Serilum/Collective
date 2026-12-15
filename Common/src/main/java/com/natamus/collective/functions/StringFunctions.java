@@ -23,64 +23,64 @@ import java.util.stream.Stream;
 
 public class StringFunctions {
 	// START: DO functions
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour) {
-		sendMessage(source, m, colour, false);
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour) {
+		sendMessage(source, message, colour, false);
 	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour) {
-		sendMessage(player, m, colour, false);
+	public static void sendMessage(Player player, String message, ChatFormatting colour) {
+		sendMessage(player, message, colour, false);
 	}
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, boolean emptyline) {
-		sendMessage(source, m, colour, emptyline, "");
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, boolean emptyLine) {
+		sendMessage(source, message, colour, emptyLine, "");
 	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour, boolean emptyline) {
-		sendMessage(player, m, colour, emptyline, "");
+	public static void sendMessage(Player player, String message, ChatFormatting colour, boolean emptyLine) {
+		sendMessage(player, message, colour, emptyLine, "");
 	}
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, String url) {
-		sendMessage(source, m, colour, false, url);
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, String url) {
+		sendMessage(source, message, colour, false, url);
 	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour, String url) {
-		sendMessage(player, m, colour, false, url);
-	}
-
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, boolean emptyline, String url) {
-		MessageFunctions.sendMessage(source, m, colour, emptyline, url);
+	public static void sendMessage(Player player, String message, ChatFormatting colour, String url) {
+		sendMessage(player, message, colour, false, url);
 	}
 
-	public static void sendMessage(Player player, String m, ChatFormatting colour, boolean emptyline, String url) {
-		if (m.isEmpty()) {
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, boolean emptyLine, String url) {
+		MessageFunctions.sendMessage(source, message, colour, emptyLine, url);
+	}
+
+	public static void sendMessage(Player player, String message, ChatFormatting colour, boolean emptyLine, String url) {
+		if (message.isEmpty()) {
 			return;
 		}
 
-		if (emptyline) {
+		if (emptyLine) {
 			player.sendSystemMessage(Component.literal(""));
 		}
 
-		player.sendSystemMessage(MessageFunctions.buildMessage(m, colour, url));
+		player.sendSystemMessage(MessageFunctions.buildMessage(message, colour, url));
 	}
 
-	public static void broadcastMessage(Level world, String m, ChatFormatting colour) {
-		if (m.isEmpty()) {
+	public static void broadcastMessage(Level level, String message, ChatFormatting colour) {
+		if (message.isEmpty()) {
 			return;
 		}
 
-		MutableComponent message = Component.literal(m);
-		message.withStyle(colour);
-		MinecraftServer server = world.getServer();
+		MutableComponent component = Component.literal(message);
+		component.withStyle(colour);
+		MinecraftServer server = level.getServer();
 		if (server == null) {
 			return;
 		}
 
 		for (Player player : server.getPlayerList().getPlayers()) {
-			sendMessage(player, m, colour);
+			sendMessage(player, message, colour);
 		}
 	}
 
-	public static void sendMessageToPlayersAround(Level world, BlockPos p, int radius, String message, ChatFormatting colour) {
+	public static void sendMessageToPlayersAround(Level level, BlockPos pos, int radius, String message, ChatFormatting colour) {
 		if (message.isEmpty()) {
 			return;
 		}
 
-		for (Entity around : world.getEntities(null, new AABB(p.getX() - radius, p.getY() - radius, p.getZ() - radius, p.getX() + radius, p.getY() + radius, p.getZ() + radius))) {
+		for (Entity around : level.getEntities(null, new AABB(pos.getX() - radius, pos.getY() - radius, pos.getZ() - radius, pos.getX() + radius, pos.getY() + radius, pos.getZ() + radius))) {
 			if (around instanceof Player) {
 				sendMessage((Player) around, message, colour);
 			}
@@ -128,29 +128,29 @@ public class StringFunctions {
 
 	// START: GET functions
 	public static String getRandomName(boolean useFemaleNames, boolean useMaleNames) {
-		List<String> allnames;
+		List<String> allNames;
 		if (useFemaleNames && useMaleNames) {
-			allnames = Stream.concat(GlobalVariables.femaleNames.stream(), GlobalVariables.maleNames.stream()).collect(Collectors.toList());
+			allNames = Stream.concat(GlobalVariables.femaleNames.stream(), GlobalVariables.maleNames.stream()).collect(Collectors.toList());
 		}
 		else if (useFemaleNames) {
-			allnames = GlobalVariables.femaleNames;
+			allNames = GlobalVariables.femaleNames;
 		}
 		else if (useMaleNames) {
-			allnames = GlobalVariables.maleNames;
+			allNames = GlobalVariables.maleNames;
 		}
 		else {
 			return "";
 		}
 
-		String name = allnames.get(GlobalVariables.random.nextInt(allnames.size())).toLowerCase();
+		String name = allNames.get(GlobalVariables.random.nextInt(allNames.size())).toLowerCase();
 		return capitalizeEveryWord(name);
 	}
 
-	public static String getPCLocalTime(boolean twentyfour, boolean showseconds) {
+	public static String getPCLocalTime(boolean twentyFour, boolean showSeconds) {
 		String time;
 		LocalDateTime now = LocalDateTime.now();
-		if (showseconds) {
-			if (twentyfour) {
+		if (showSeconds) {
+			if (twentyFour) {
 				time = now.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
 			}
 			else {
@@ -158,7 +158,7 @@ public class StringFunctions {
 			}
 		}
 		else {
-			if (twentyfour) {
+			if (twentyFour) {
 				time = now.format(DateTimeFormatter.ofPattern("HH:mm"));
 			}
 			else {
@@ -213,19 +213,19 @@ public class StringFunctions {
 		return text.substring(partStart + part.length());
 	}
 	
-	public static String joinListWithCommaAnd(List<String> inputlist) {
-		if (inputlist.isEmpty()) {
+	public static String joinListWithCommaAnd(List<String> inputList) {
+		if (inputList.isEmpty()) {
 			return "";
 		}
-		if (inputlist.size() == 1) {
-			return inputlist.getFirst();
+		if (inputList.size() == 1) {
+			return inputList.getFirst();
 		}
 		
-		List<String> list = new ArrayList<String>(inputlist);
-		String lastelement = list.getLast();
+		List<String> list = new ArrayList<String>(inputList);
+		String lastElement = list.getLast();
 		list.removeLast();
 		
 		String initial = String.join(", ", list);
-		return initial + " and " + lastelement;
+		return initial + " and " + lastElement;
 	}
 }

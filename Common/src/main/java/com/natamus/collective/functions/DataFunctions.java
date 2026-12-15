@@ -48,7 +48,7 @@ public class DataFunctions {
 
 	
 	public static List<String> getInstalledModJars() {
-		List<String> installedmods = new ArrayList<String>();
+		List<String> installedMods = new ArrayList<String>();
 		
 		File mainFolder = new File(getModDirectory());
 		File[] listOfMainFiles = mainFolder.listFiles();
@@ -57,17 +57,17 @@ public class DataFunctions {
 
 		File[] listOfAllFiles = ArrayUtils.addAll(listOfMainFiles, listOfSubFiles);
 		if (listOfAllFiles == null) {
-			return installedmods;
+			return installedMods;
 		}
 
 		for (File file : listOfAllFiles) {
 			if (file.isFile()) {
-				String filename = file.getName().replaceAll(" +\\([0-9]+\\)", "");
-				installedmods.add(filename);
+				String fileName = file.getName().replaceAll(" +\\([0-9]+\\)", "");
+				installedMods.add(fileName);
 			}
 		}
 
-		return installedmods;
+		return installedMods;
 	}
 	
 	public static byte setBit(byte b, int i, boolean bo) {
@@ -81,17 +81,17 @@ public class DataFunctions {
 		return b;
 	}
 
-	public static InputStream getDataInputStream(MinecraftServer minecraftServer, String modid, String folder, String fileNameWithoutExtension, String fileExtension) {
-		return getDataInputStream(minecraftServer, modid, folder, fileNameWithoutExtension + fileExtension);
+	public static InputStream getDataInputStream(MinecraftServer minecraftServer, String modId, String folder, String fileNameWithoutExtension, String fileExtension) {
+		return getDataInputStream(minecraftServer, modId, folder, fileNameWithoutExtension + fileExtension);
 	}
-	public static InputStream getDataInputStream(MinecraftServer minecraftServer, String modid, String folder, String fileName) {
+	public static InputStream getDataInputStream(MinecraftServer minecraftServer, String modId, String folder, String fileName) {
 		folder = folder.replace("\\", "/").strip();
 		if (!folder.endsWith("/")) {
 			folder = folder + "/";
 		}
 
 		try {
-			Optional<Resource> resourceOptional = minecraftServer.getResourceManager().getResource(ResourceLocation.fromNamespaceAndPath(modid, folder + fileName));
+			Optional<Resource> resourceOptional = minecraftServer.getResourceManager().getResource(ResourceLocation.fromNamespaceAndPath(modId, folder + fileName));
 			if (resourceOptional.isPresent()) { Resource resource = resourceOptional.get(); return resource.open(); }
 		}
 		catch (IOException ignored) { }

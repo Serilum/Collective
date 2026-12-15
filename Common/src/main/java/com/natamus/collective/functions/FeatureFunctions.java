@@ -16,16 +16,16 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import java.util.stream.IntStream;
 
 public class FeatureFunctions {
-	public static boolean placeBonusChest(Level level, BlockPos blockposIn) {
-		ChunkPos chunkPos = new ChunkPos(blockposIn);
-		IntArrayList list0 = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()), GlobalVariables.randomSource);
-		IntArrayList list1 = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()), GlobalVariables.randomSource);
+	public static boolean placeBonusChest(Level level, BlockPos blockPos) {
+		ChunkPos chunkPos = new ChunkPos(blockPos);
+		IntArrayList shuffledXs = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()), GlobalVariables.randomSource);
+		IntArrayList shuffledZs = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()), GlobalVariables.randomSource);
 		BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-		for (Integer i : list0) {
+		for (Integer x : shuffledXs) {
 
-			for (Integer j : list1) {
-				mutableBlockPos.set(i, 0, j);
+			for (Integer z : shuffledZs) {
+				mutableBlockPos.set(x, 0, z);
 				BlockPos heightMapPos = level.getHeightmapPos(Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos);
 				if (level.isEmptyBlock(heightMapPos) || level.getBlockState(heightMapPos).getCollisionShape(level, heightMapPos).isEmpty()) {
 					level.setBlock(heightMapPos, Blocks.CHEST.defaultBlockState(), 2);
@@ -33,9 +33,9 @@ public class FeatureFunctions {
 					BlockState blockState = Blocks.TORCH.defaultBlockState();
 
 					for (Direction direction : Direction.Plane.HORIZONTAL) {
-						BlockPos blockPos = heightMapPos.relative(direction);
-						if (blockState.canSurvive(level, blockPos)) {
-							level.setBlock(blockPos, blockState, 2);
+						BlockPos torchPos = heightMapPos.relative(direction);
+						if (blockState.canSurvive(level, torchPos)) {
+							level.setBlock(torchPos, blockState, 2);
 						}
 					}
 

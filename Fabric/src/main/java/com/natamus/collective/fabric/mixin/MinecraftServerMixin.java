@@ -30,7 +30,7 @@ public class MinecraftServerMixin {
 	}
 
 	@Inject(method = "setInitialSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getChunkSource()Lnet/minecraft/server/level/ServerChunkCache;", ordinal = 0), cancellable = true)
-	private static void MinecraftServer_setInitialSpawn_createSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean bl, boolean bl2, CallbackInfo ci) {
+	private static void MinecraftServer_setInitialSpawn_createSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean spawnBonusChest, boolean isDebug, CallbackInfo ci) {
 		if (CollectiveMinecraftServerEvents.WORLD_CREATE_SPAWN.invoker().onCreateSpawn(serverLevel, serverLevelData)) {
 			CollectiveMinecraftServerEvents.WORLD_SET_SPAWN.invoker().onSetSpawn(serverLevel, serverLevelData);
 			ci.cancel();
@@ -38,13 +38,13 @@ public class MinecraftServerMixin {
 	}
 
 	@Inject(method = "setInitialSpawn", at = @At(value = "RETURN"))
-	private static void MinecraftServer_setInitialSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean bl, boolean bl2, CallbackInfo ci) {
+	private static void MinecraftServer_setInitialSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean spawnBonusChest, boolean isDebug, CallbackInfo ci) {
 		CollectiveMinecraftServerEvents.WORLD_SET_SPAWN.invoker().onSetSpawn(serverLevel, serverLevelData);
 	}
 	
 	@ModifyVariable(method = "stopServer", at = @At(value= "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;close()V", ordinal = 0))
-	public ServerLevel MinecraftServer_stopServer(ServerLevel serverlevel1) {
-		CollectiveWorldEvents.WORLD_UNLOAD.invoker().onWorldUnload(serverlevel1);
-		return serverlevel1;
+	public ServerLevel MinecraftServer_stopServer(ServerLevel serverLevel) {
+		CollectiveWorldEvents.WORLD_UNLOAD.invoker().onWorldUnload(serverLevel);
+		return serverLevel;
 	}
 }

@@ -17,10 +17,10 @@ public class DuskConfigServerConfig {
 	private static final int maxChangesLength = 4000000;
 	private static final Map<UUID, StringBuilder> receivedChanges = new ConcurrentHashMap<>();
 
-	public static String getServerConfig(ServerPlayer player, String modid) {
+	public static String getServerConfig(ServerPlayer player, String modId) {
 		JsonObject serverConfig = new JsonObject();
 
-		DuskConfigMod configMod = getEditableConfigMod(player, modid);
+		DuskConfigMod configMod = getEditableConfigMod(player, modId);
 		if (configMod == null) {
 			serverConfig.addProperty("denied", true);
 			return serverConfig.toString();
@@ -34,7 +34,7 @@ public class DuskConfigServerConfig {
 		}
 
 		JsonObject files = new JsonObject();
-		for (DuskConfigCustomFile customFile : DuskConfigCustomFile.getCustomFiles(modid)) {
+		for (DuskConfigCustomFile customFile : DuskConfigCustomFile.getCustomFiles(modId)) {
 			files.addProperty(customFile.getKey(), customFile.reader.get());
 		}
 
@@ -61,8 +61,8 @@ public class DuskConfigServerConfig {
 		DuskConfigSync.applyServerValues(configMod);
 	}
 
-	public static void receiveChangesPart(ServerPlayer player, String modid, String changesPart, boolean isFirstPart, boolean isLastPart) {
-		if (getEditableConfigMod(player, modid) == null) {
+	public static void receiveChangesPart(ServerPlayer player, String modId, String changesPart, boolean isFirstPart, boolean isLastPart) {
+		if (getEditableConfigMod(player, modId) == null) {
 			return;
 		}
 
@@ -86,11 +86,11 @@ public class DuskConfigServerConfig {
 		}
 
 		receivedChanges.remove(uuid);
-		saveServerConfig(player, modid, changes.toString());
+		saveServerConfig(player, modId, changes.toString());
 	}
 
-	public static void saveServerConfig(ServerPlayer player, String modid, String changesText) {
-		DuskConfigMod configMod = getEditableConfigMod(player, modid);
+	public static void saveServerConfig(ServerPlayer player, String modId, String changesText) {
+		DuskConfigMod configMod = getEditableConfigMod(player, modId);
 		if (configMod == null) {
 			return;
 		}
@@ -107,7 +107,7 @@ public class DuskConfigServerConfig {
 			saveSettings(player, configMod, changes.getAsJsonObject("settings"));
 		}
 		if (changes.has("files")) {
-			saveFiles(player, modid, changes.getAsJsonObject("files"));
+			saveFiles(player, modId, changes.getAsJsonObject("files"));
 		}
 	}
 
@@ -128,14 +128,14 @@ public class DuskConfigServerConfig {
 			return;
 		}
 
-		DuskConfig.write(configMod.modid);
-		DuskConfigSync.sendServerValues(player.level().getServer(), configMod.modid);
+		DuskConfig.write(configMod.modId);
+		DuskConfigSync.sendServerValues(player.level().getServer(), configMod.modId);
 		MessageFunctions.sendTranslatableMessage(player, "collective.collective.message.serverconfigsaved", ChatFormatting.DARK_GREEN, configMod.name);
 	}
 
-	private static void saveFiles(ServerPlayer player, String modid, JsonObject files) {
+	private static void saveFiles(ServerPlayer player, String modId, JsonObject files) {
 		for (String key : files.keySet()) {
-			DuskConfigCustomFile customFile = DuskConfigCustomFile.getCustomFile(modid, key);
+			DuskConfigCustomFile customFile = DuskConfigCustomFile.getCustomFile(modId, key);
 			if (customFile == null) {
 				continue;
 			}
@@ -145,16 +145,16 @@ public class DuskConfigServerConfig {
 		}
 	}
 
-	private static DuskConfigMod getEditableConfigMod(ServerPlayer player, String modid) {
+	private static DuskConfigMod getEditableConfigMod(ServerPlayer player, String modId) {
 		if (!player.hasPermissions(3)) {
 			return null;
 		}
 
-		boolean hasCustomFiles = !DuskConfigCustomFile.getCustomFiles(modid).isEmpty();
+		boolean hasCustomFiles = !DuskConfigCustomFile.getCustomFiles(modId).isEmpty();
 
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
-		if (configMod == null && hasCustomFiles && DuskConfigModToggles.hasConfigScreen(modid)) {
-			configMod = DuskConfigMod.addListOnlyMod(modid);
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
+		if (configMod == null && hasCustomFiles && DuskConfigModToggles.hasConfigScreen(modId)) {
+			configMod = DuskConfigMod.addListOnlyMod(modId);
 		}
 
 		if (configMod == null || configMod.isDisabled) {

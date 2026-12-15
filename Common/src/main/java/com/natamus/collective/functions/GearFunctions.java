@@ -361,7 +361,7 @@ public class GearFunctions {
 
 				CompoundTag compoundTag = parseFormattedTag(data);
 				itemStack = ItemFunctions.getItemStackFromCompoundTag(level, compoundTag);
-			} catch (CommandSyntaxException ex1) {
+			} catch (CommandSyntaxException ignored) {
 				return null;
 			}
 		}
@@ -386,22 +386,22 @@ public class GearFunctions {
 			}
 
 			String rlString = effectSpl[0];
-			String lvlRaw = effectSpl[1];
+			String levelRaw = effectSpl[1];
 			String durationRaw = effectSpl[2];
 
-			if (!lvlRaw.contains(":") || !durationRaw.contains(":")) {
+			if (!levelRaw.contains(":") || !durationRaw.contains(":")) {
 				continue;
 			}
 
-			String lvlString = lvlRaw.split(":")[1].strip();
+			String levelString = levelRaw.split(":")[1].strip();
 			String durationString = durationRaw.split(":")[1].strip();
 
-			if (!NumberFunctions.isNumeric(lvlString) || !NumberFunctions.isNumeric(durationString)) {
+			if (!NumberFunctions.isNumeric(levelString) || !NumberFunctions.isNumeric(durationString)) {
 				continue;
 			}
 
-			int lvl = Integer.parseInt(lvlString);
-			if (lvl == 0) {
+			int effectLevel = Integer.parseInt(levelString);
+			if (effectLevel == 0) {
 				continue;
 			}
 
@@ -412,7 +412,7 @@ public class GearFunctions {
 				continue;
 			}
 
-			MobEffectInstance mobEffectInstance = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), duration, lvl-1);
+			MobEffectInstance mobEffectInstance = new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(mobEffect), duration, effectLevel-1);
 
 			mobEffectInstanceList.add(mobEffectInstance);
 		}

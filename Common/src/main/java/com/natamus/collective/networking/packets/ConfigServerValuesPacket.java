@@ -10,12 +10,12 @@ public class ConfigServerValuesPacket {
 	public static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath(CollectiveReference.MOD_ID, "config_server_values");
 	public static final int partLength = 100000;
 
-	public final String modid;
+	public final String modId;
 	public final String serverConfigPart;
 	public final boolean isLastPart;
 
-	public ConfigServerValuesPacket(String modid, String serverConfigPart, boolean isLastPart) {
-		this.modid = modid;
+	public ConfigServerValuesPacket(String modId, String serverConfigPart, boolean isLastPart) {
+		this.modId = modId;
 		this.serverConfigPart = serverConfigPart;
 		this.isLastPart = isLastPart;
 	}
@@ -25,7 +25,7 @@ public class ConfigServerValuesPacket {
 	}
 
 	public void encode(FriendlyByteBuf buf) {
-		buf.writeUtf(modid);
+		buf.writeUtf(modId);
 		buf.writeUtf(serverConfigPart, partLength);
 		buf.writeBoolean(isLastPart);
 	}
@@ -35,6 +35,6 @@ public class ConfigServerValuesPacket {
 			return;
 		}
 
-		ConfigServerClientHandler.receiveServerConfigPart(ctx.message().modid, ctx.message().serverConfigPart, ctx.message().isLastPart);
+		ConfigServerClientHandler.receiveServerConfigPart(ctx.message().modId, ctx.message().serverConfigPart, ctx.message().isLastPart);
 	}
 }

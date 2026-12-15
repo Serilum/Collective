@@ -48,7 +48,7 @@ public class PlayerMixin {
 	}
 	
 	@Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "HEAD"))
-	private void Player_drop(ItemStack itemStack, boolean bl, CallbackInfoReturnable<ItemEntity> ci) {
+	private void Player_drop(ItemStack itemStack, boolean thrownFromHand, CallbackInfoReturnable<ItemEntity> ci) {
 		Player player = (Player)(Object)this;
 		CollectiveItemEvents.ON_ITEM_TOSSED.invoker().onItemTossed(player, itemStack);
 	}
