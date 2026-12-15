@@ -24,8 +24,8 @@ public class DuskConfigSync {
 		}
 	}
 
-	public static void sendServerValues(MinecraftServer server, String modid) {
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+	public static void sendServerValues(MinecraftServer server, String modId) {
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 		if (configMod == null) {
 			return;
 		}
@@ -45,7 +45,7 @@ public class DuskConfigSync {
 			return;
 		}
 
-		Dispatcher.sendToClient(new ConfigSyncPacket(configMod.modid, serverValues.toString()), player);
+		Dispatcher.sendToClient(new ConfigSyncPacket(configMod.modId, serverValues.toString()), player);
 	}
 
 	private static JsonObject getSyncedValues(DuskConfigMod configMod) {
@@ -58,19 +58,19 @@ public class DuskConfigSync {
 		return syncedValues;
 	}
 
-	public static void useServerValues(String modid, String serverValues) {
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+	public static void useServerValues(String modId, String serverValues) {
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 		if (configMod == null) {
 			return;
 		}
 
 		restoreOwnValues(configMod);
-		serverValuesPerMod.put(modid, JsonParser.parseString(serverValues).getAsJsonObject());
+		serverValuesPerMod.put(modId, JsonParser.parseString(serverValues).getAsJsonObject());
 		applyServerValues(configMod);
 	}
 
 	public static void applyServerValues(DuskConfigMod configMod) {
-		JsonObject serverValues = serverValuesPerMod.get(configMod.modid);
+		JsonObject serverValues = serverValuesPerMod.get(configMod.modId);
 		if (serverValues == null) {
 			return;
 		}

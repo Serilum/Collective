@@ -9,7 +9,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class RayTraceFunctions {
-	public static HitResult rayTrace(Level worldIn, Player player, boolean stopOnLiquid) {
+	public static HitResult rayTrace(Level level, Player player, boolean stopOnLiquid) {
 		Fluid fluidMode;
 		if (stopOnLiquid) {
 			fluidMode = Fluid.ANY;
@@ -18,17 +18,17 @@ public class RayTraceFunctions {
 			fluidMode = Fluid.NONE;
 		}
 			
-		float f = player.getXRot();
-		float f1 = player.getYRot();
-		Vec3 vec3d = player.getEyePosition(1.0F);
-		float f2 = Mth.cos(-f1 * ((float)Math.PI / 180F) - (float)Math.PI);
-		float f3 = Mth.sin(-f1 * ((float)Math.PI / 180F) - (float)Math.PI);
-		float f4 = -Mth.cos(-f * ((float)Math.PI / 180F));
-		float f5 = Mth.sin(-f * ((float)Math.PI / 180F));
-		float f6 = f3 * f4;
-		float f7 = f2 * f4;
-		double d0 = 8192;
-		Vec3 vec3d1 = vec3d.add((double)f6 * d0, (double)f5 * d0, (double)f7 * d0);
-		return worldIn.clip(new ClipContext(vec3d, vec3d1, ClipContext.Block.OUTLINE, fluidMode, player));
+		float pitch = player.getXRot();
+		float yaw = player.getYRot();
+		Vec3 eyePosition = player.getEyePosition(1.0F);
+		float yawCos = Mth.cos(-yaw * ((float)Math.PI / 180F) - (float)Math.PI);
+		float yawSin = Mth.sin(-yaw * ((float)Math.PI / 180F) - (float)Math.PI);
+		float horizontalScale = -Mth.cos(-pitch * ((float)Math.PI / 180F));
+		float directionY = Mth.sin(-pitch * ((float)Math.PI / 180F));
+		float directionX = yawSin * horizontalScale;
+		float directionZ = yawCos * horizontalScale;
+		double reach = 8192;
+		Vec3 endPosition = eyePosition.add((double)directionX * reach, (double)directionY * reach, (double)directionZ * reach);
+		return level.clip(new ClipContext(eyePosition, endPosition, ClipContext.Block.OUTLINE, fluidMode, player));
 	}
 }

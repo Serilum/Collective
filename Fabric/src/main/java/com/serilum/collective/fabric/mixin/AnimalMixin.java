@@ -22,12 +22,12 @@ public abstract class AnimalMixin extends AgeableMob {
 	}
 
 	@ModifyVariable(method = "spawnChildFromBreeding", at = @At(value= "INVOKE_ASSIGN", target = "Lnet/minecraft/world/entity/animal/Animal;getBreedOffspring(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/AgeableMob;)Lnet/minecraft/world/entity/AgeableMob;", ordinal = 0), ordinal = 0)
-	private AgeableMob Animal_spawnChildFromBreeding(AgeableMob ageablemob, ServerLevel serverLevel, Animal animal) {
+	private AgeableMob Animal_spawnChildFromBreeding(AgeableMob ageableMob, ServerLevel serverLevel, Animal animal) {
 		Animal parentA = (Animal)(Object)this;
-		boolean shouldBreed = CollectiveAnimalEvents.PRE_BABY_SPAWN.invoker().onBabySpawn(serverLevel, parentA, animal, ageablemob);
+		boolean shouldBreed = CollectiveAnimalEvents.PRE_BABY_SPAWN.invoker().onBabySpawn(serverLevel, parentA, animal, ageableMob);
 		
 		if (!shouldBreed) {
-			ageablemob = null;	
+			ageableMob = null;	
 			
 			this.setAge(6000);
 			animal.setAge(6000);
@@ -35,6 +35,6 @@ public abstract class AnimalMixin extends AgeableMob {
 			animal.setInLoveTime(0);
 		}
 
-		return ageablemob;
+		return ageableMob;
 	}
 }

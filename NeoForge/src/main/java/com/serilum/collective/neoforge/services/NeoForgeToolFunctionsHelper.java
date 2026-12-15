@@ -12,8 +12,8 @@ import java.util.Set;
 
 public class NeoForgeToolFunctionsHelper implements ToolFunctionsHelper {
 	@Override
-	public boolean isTool(ItemStack itemstack) {
-		return isPickaxe(itemstack) || isAxe(itemstack) || isShovel(itemstack) || isHoe(itemstack) || isShears(itemstack);
+	public boolean isTool(ItemStack itemStack) {
+		return isPickaxe(itemStack) || isAxe(itemStack) || isShovel(itemStack) || isHoe(itemStack) || isShears(itemStack);
 	}
 
 	@Override

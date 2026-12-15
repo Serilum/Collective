@@ -22,22 +22,22 @@ public class DuskConfigToggleCache {
 	private static final Map<String, Map<String, Boolean>> lastSyncedSwitches = new ConcurrentHashMap<>();
 	private static volatile boolean cacheFileRead = false;
 
-	public static Map<String, Boolean> getLastSyncedSwitches(Path gameConfigDirectory, String modid) {
+	public static Map<String, Boolean> getLastSyncedSwitches(Path gameConfigDirectory, String modId) {
 		readCacheFile(gameConfigDirectory);
-		return lastSyncedSwitches.getOrDefault(modid, new HashMap<>());
+		return lastSyncedSwitches.getOrDefault(modId, new HashMap<>());
 	}
 
-	public static void setLastSyncedSwitches(Path gameConfigDirectory, String modid, Set<String> switchNames, boolean enabled) {
+	public static void setLastSyncedSwitches(Path gameConfigDirectory, String modId, Set<String> switchNames, boolean enabled) {
 		Map<String, Boolean> syncedSwitches = new TreeMap<>();
 		for (String switchName : switchNames) {
 			syncedSwitches.put(switchName, enabled);
 		}
 
-		if (syncedSwitches.equals(lastSyncedSwitches.get(modid))) {
+		if (syncedSwitches.equals(lastSyncedSwitches.get(modId))) {
 			return;
 		}
 
-		lastSyncedSwitches.put(modid, syncedSwitches);
+		lastSyncedSwitches.put(modId, syncedSwitches);
 		writeCacheFile(gameConfigDirectory);
 	}
 

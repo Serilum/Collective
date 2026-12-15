@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 public class DuskConfigCustomFile {
 	private static final List<DuskConfigCustomFile> customFiles = new CopyOnWriteArrayList<>();
 
-	public final String modid;
+	public final String modId;
 	public final String fileName;
 	public final String name;
 	public final String description;
@@ -34,8 +34,8 @@ public class DuskConfigCustomFile {
 	public String valueFilter = "";
 	public String valueType = "";
 
-	private DuskConfigCustomFile(String modid, String fileName, String name, String description, String registry, String filter, boolean idValues, boolean multiline, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		this.modid = modid;
+	private DuskConfigCustomFile(String modId, String fileName, String name, String description, String registry, String filter, boolean idValues, boolean multiline, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		this.modId = modId;
 		this.fileName = fileName;
 		this.name = name;
 		this.description = description;
@@ -47,77 +47,77 @@ public class DuskConfigCustomFile {
 		this.writer = writer;
 	}
 
-	public static void addIdList(String modid, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
-		addIdList(modid, fileName, name, description, registry, "", reader, writer);
+	public static void addIdList(String modId, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
+		addIdList(modId, fileName, name, description, registry, "", reader, writer);
 	}
-	public static void addIdList(String modid, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, Consumer<String> writer) {
-		addIdList(modid, fileName, name, description, registry, filter, reader, ignoringServer(writer));
+	public static void addIdList(String modId, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, Consumer<String> writer) {
+		addIdList(modId, fileName, name, description, registry, filter, reader, ignoringServer(writer));
 	}
-	public static void addIdList(String modid, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		customFiles.add(new DuskConfigCustomFile(modid, fileName, name, description, registry, filter, false, false, reader, writer));
-	}
-
-	public static void addIdValues(String modid, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
-		addIdValues(modid, fileName, name, description, registry, "", reader, writer);
-	}
-	public static void addIdValues(String modid, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, Consumer<String> writer) {
-		addIdValues(modid, fileName, name, description, registry, filter, reader, ignoringServer(writer));
-	}
-	public static void addIdValues(String modid, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		customFiles.add(new DuskConfigCustomFile(modid, fileName, name, description, registry, filter, true, false, reader, writer));
+	public static void addIdList(String modId, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		customFiles.add(new DuskConfigCustomFile(modId, fileName, name, description, registry, filter, false, false, reader, writer));
 	}
 
-	public static void addIdList(String modid, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, Consumer<String> writer) {
-		addIdList(modid, fileName, name, description, registry, variantIds, reader, ignoringServer(writer));
+	public static void addIdValues(String modId, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
+		addIdValues(modId, fileName, name, description, registry, "", reader, writer);
 	}
-	public static void addIdList(String modid, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modid, fileName, name, description, registry, "", false, false, reader, writer);
+	public static void addIdValues(String modId, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, Consumer<String> writer) {
+		addIdValues(modId, fileName, name, description, registry, filter, reader, ignoringServer(writer));
+	}
+	public static void addIdValues(String modId, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		customFiles.add(new DuskConfigCustomFile(modId, fileName, name, description, registry, filter, true, false, reader, writer));
+	}
+
+	public static void addIdList(String modId, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, Consumer<String> writer) {
+		addIdList(modId, fileName, name, description, registry, variantIds, reader, ignoringServer(writer));
+	}
+	public static void addIdList(String modId, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modId, fileName, name, description, registry, "", false, false, reader, writer);
 		customFile.variantIds = new ArrayList<>(variantIds);
 		customFiles.add(customFile);
 	}
 
-	public static void addIdValues(String modid, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, Consumer<String> writer) {
-		addIdValues(modid, fileName, name, description, registry, variantIds, reader, ignoringServer(writer));
+	public static void addIdValues(String modId, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, Consumer<String> writer) {
+		addIdValues(modId, fileName, name, description, registry, variantIds, reader, ignoringServer(writer));
 	}
-	public static void addIdValues(String modid, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modid, fileName, name, description, registry, "", true, false, reader, writer);
+	public static void addIdValues(String modId, String fileName, String name, String description, String registry, List<String> variantIds, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modId, fileName, name, description, registry, "", true, false, reader, writer);
 		customFile.variantIds = new ArrayList<>(variantIds);
 		customFiles.add(customFile);
 	}
 
-	public static void addFixedIdValues(String modid, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
-		addFixedIdValues(modid, fileName, name, description, registry, reader, ignoringServer(writer));
+	public static void addFixedIdValues(String modId, String fileName, String name, String description, String registry, Supplier<String> reader, Consumer<String> writer) {
+		addFixedIdValues(modId, fileName, name, description, registry, reader, ignoringServer(writer));
 	}
-	public static void addFixedIdValues(String modid, String fileName, String name, String description, String registry, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modid, fileName, name, description, registry, "", true, false, reader, writer);
+	public static void addFixedIdValues(String modId, String fileName, String name, String description, String registry, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modId, fileName, name, description, registry, "", true, false, reader, writer);
 		customFile.fixed = true;
 		customFiles.add(customFile);
 	}
 
-	public static void addText(String modid, String fileName, String name, String description, Supplier<String> reader, Consumer<String> writer) {
-		addText(modid, fileName, name, description, reader, ignoringServer(writer));
+	public static void addText(String modId, String fileName, String name, String description, Supplier<String> reader, Consumer<String> writer) {
+		addText(modId, fileName, name, description, reader, ignoringServer(writer));
 	}
-	public static void addText(String modid, String fileName, String name, String description, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		customFiles.add(new DuskConfigCustomFile(modid, fileName, name, description, "", "", false, true, reader, writer));
+	public static void addText(String modId, String fileName, String name, String description, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		customFiles.add(new DuskConfigCustomFile(modId, fileName, name, description, "", "", false, true, reader, writer));
 	}
 
-	public static void addIdColours(String modid, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modid, fileName, name, description, registry, filter, true, false, reader, writer);
+	public static void addIdColours(String modId, String fileName, String name, String description, String registry, String filter, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modId, fileName, name, description, registry, filter, true, false, reader, writer);
 		customFile.chatColours = true;
 		customFiles.add(customFile);
 	}
 
-	public static void addIdMap(String modid, String fileName, String name, String description, String keyRegistry, String keyFilter, String valueRegistry, String valueFilter, String valueType, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
-		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modid, fileName, name, description, keyRegistry, keyFilter, false, false, reader, writer);
+	public static void addIdMap(String modId, String fileName, String name, String description, String keyRegistry, String keyFilter, String valueRegistry, String valueFilter, String valueType, Supplier<String> reader, BiConsumer<MinecraftServer, String> writer) {
+		DuskConfigCustomFile customFile = new DuskConfigCustomFile(modId, fileName, name, description, keyRegistry, keyFilter, false, false, reader, writer);
 		customFile.valueRegistry = valueRegistry;
 		customFile.valueFilter = valueFilter;
 		customFile.valueType = valueType;
 		customFiles.add(customFile);
 	}
 
-	public static void setDefaults(String modid, String fileName, Supplier<String> defaultsReader) {
+	public static void setDefaults(String modId, String fileName, Supplier<String> defaultsReader) {
 		for (DuskConfigCustomFile customFile : customFiles) {
-			if (customFile.modid.equals(modid) && customFile.fileName.equals(fileName)) {
+			if (customFile.modId.equals(modId) && customFile.fileName.equals(fileName)) {
 				customFile.defaultsReader = defaultsReader;
 			}
 		}
@@ -127,9 +127,10 @@ public class DuskConfigCustomFile {
 		return (server, text) -> writer.accept(text);
 	}
 
-	public static List<DuskConfigCustomFile> getCustomFiles(String modid) {
+	public static List<DuskConfigCustomFile> getCustomFiles(String modId) {
 		List<DuskConfigCustomFile> modFiles = new ArrayList<>();
-		for (DuskConfigCustomFile customFile : getRegisteredFiles(modid)) {
+
+		for (DuskConfigCustomFile customFile : getRegisteredFiles(modId)) {
 			if (customFile.exists()) {
 				modFiles.add(customFile);
 			}
@@ -137,8 +138,8 @@ public class DuskConfigCustomFile {
 		return modFiles;
 	}
 
-	public static DuskConfigCustomFile getCustomFile(String modid, String key) {
-		for (DuskConfigCustomFile customFile : getRegisteredFiles(modid)) {
+	public static DuskConfigCustomFile getCustomFile(String modId, String key) {
+		for (DuskConfigCustomFile customFile : getRegisteredFiles(modId)) {
 			if (customFile.getKey().equals(key)) {
 				return customFile;
 			}
@@ -146,12 +147,12 @@ public class DuskConfigCustomFile {
 		return null;
 	}
 
-	private static List<DuskConfigCustomFile> getRegisteredFiles(String modid) {
-		List<String> requestedCollectiveFiles = GenerateJSONFiles.getRequestedFiles(modid);
+	private static List<DuskConfigCustomFile> getRegisteredFiles(String modId) {
+		List<String> requestedCollectiveFiles = GenerateJSONFiles.getRequestedFiles(modId);
 
 		List<DuskConfigCustomFile> registeredFiles = new ArrayList<>();
 		for (DuskConfigCustomFile customFile : customFiles) {
-			if (customFile.modid.equals(modid) || isSharedCollectiveFile(customFile, requestedCollectiveFiles)) {
+			if (customFile.modId.equals(modId) || isSharedCollectiveFile(customFile, requestedCollectiveFiles)) {
 				registeredFiles.add(customFile);
 			}
 		}
@@ -159,7 +160,7 @@ public class DuskConfigCustomFile {
 	}
 
 	private static boolean isSharedCollectiveFile(DuskConfigCustomFile customFile, List<String> requestedCollectiveFiles) {
-		return customFile.modid.equals(CollectiveReference.MOD_ID) && requestedCollectiveFiles.contains(customFile.fileName);
+		return customFile.modId.equals(CollectiveReference.MOD_ID) && requestedCollectiveFiles.contains(customFile.fileName);
 	}
 
 	public boolean isIdMap() {
@@ -171,7 +172,7 @@ public class DuskConfigCustomFile {
 	}
 
 	public Path getPath() {
-		return DataFunctions.getConfigDirectoryPath().resolve(modid).resolve(fileName);
+		return DataFunctions.getConfigDirectoryPath().resolve(modId).resolve(fileName);
 	}
 
 	public boolean exists() {

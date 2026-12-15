@@ -55,16 +55,16 @@ public class CollectiveEvents {
 		PlayerPlacedBlocksFeature.onWorldTick(serverLevel);
 
 		if (!entitiesToSpawn.computeIfAbsent(serverLevel, k -> new ArrayList<>()).isEmpty()) {
-			Entity tospawn = entitiesToSpawn.get(serverLevel).getFirst();
+			Entity entityToSpawn = entitiesToSpawn.get(serverLevel).getFirst();
 
-			serverLevel.addFreshEntityWithPassengers(tospawn);
+			serverLevel.addFreshEntityWithPassengers(entityToSpawn);
 
-			if (entitiesToRide.computeIfAbsent(serverLevel, k -> new WeakHashMap<>()).containsKey(tospawn)) {
-				Entity rider = entitiesToRide.get(serverLevel).get(tospawn);
+			if (entitiesToRide.computeIfAbsent(serverLevel, k -> new WeakHashMap<>()).containsKey(entityToSpawn)) {
+				Entity rider = entitiesToRide.get(serverLevel).get(entityToSpawn);
 
-				rider.startRiding(tospawn);
+				rider.startRiding(entityToSpawn);
 
-				entitiesToRide.get(serverLevel).remove(tospawn);
+				entitiesToRide.get(serverLevel).remove(entityToSpawn);
 			}
 
 			entitiesToSpawn.get(serverLevel).removeFirst();
@@ -117,7 +117,7 @@ public class CollectiveEvents {
 
 		boolean isFromSpawner = tags.contains(CollectiveReference.MOD_ID + ".fromspawner");
 
-		List<SAMObject> possibles = new ArrayList<>();
+		List<SAMObject> candidates = new ArrayList<>();
 		for (SAMObject sam : GlobalVariables.globalSAMs) {
 			if (sam == null) {
 				continue;
@@ -130,23 +130,23 @@ public class CollectiveEvents {
 				if ((sam.onlyFromSpawner && !isFromSpawner) || (!sam.onlyFromSpawner && isFromSpawner)) {
 					continue;
 				}
-				possibles.add(sam);
+				candidates.add(sam);
 			}
 		}
 
-		int size = possibles.size();
+		int size = candidates.size();
 		if (size == 0) {
 			return true;
 		}
 
 		Vec3 eVec = entity.position();
-		boolean ageable = entity instanceof AgeableMob;
+		boolean isAgeable = entity instanceof AgeableMob;
 		boolean isOnSurface = BlockPosFunctions.isOnSurface(level, eVec);
 		boolean isBabyZombie = entity instanceof Zombie zombie && zombie.isBaby();
 
-		for (SAMObject sam : possibles) {
-			double num = GlobalVariables.random.nextDouble();
-			if (num > sam.changeChance) {
+		for (SAMObject sam : candidates) {
+			double roll = GlobalVariables.random.nextDouble();
+			if (roll > sam.changeChance) {
 				continue;
 			}
 
@@ -185,9 +185,9 @@ public class CollectiveEvents {
 
 			to.setPos(eVec.x, eVec.y, eVec.z);
 
-			if (ageable && to instanceof AgeableMob am) {
-				am.setAge(((AgeableMob)entity).getAge());
-				to = am;
+			if (isAgeable && to instanceof AgeableMob ageableMob) {
+				ageableMob.setAge(((AgeableMob)entity).getAge());
+				to = ageableMob;
 			}
 
 			if (isBabyZombie && to instanceof Zombie toZombie) {
@@ -196,9 +196,9 @@ public class CollectiveEvents {
 
 			boolean ignoreMainhand = false;
 			if (sam.itemToHold != null) {
-				if (to instanceof LivingEntity le) {
-					if (!le.getMainHandItem().getItem().equals(sam.itemToHold)) {
-						le.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sam.itemToHold, 1));
+				if (to instanceof LivingEntity livingEntity) {
+					if (!livingEntity.getMainHandItem().getItem().equals(sam.itemToHold)) {
+						livingEntity.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sam.itemToHold, 1));
 						ignoreMainhand = true;
 					}
 				}
@@ -206,8 +206,8 @@ public class CollectiveEvents {
 
 			boolean ride = false;
 			if (EntityFunctions.isHorse(to) && sam.rideNotReplace) {
-				AbstractHorse ah = (AbstractHorse)to;
-				ah.setTamed(true);
+				AbstractHorse abstractHorse = (AbstractHorse)to;
+				abstractHorse.setTamed(true);
 
 				ride = true;
 			}

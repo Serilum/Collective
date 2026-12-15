@@ -3,11 +3,12 @@ package com.serilum.collective.functions;
 import net.minecraft.world.level.Level;
 
 public class DimensionFunctions {
-	public static String getSimpleDimensionString(Level world) {
-		String dimensionfolder = WorldFunctions.getWorldDimensionName(world).toLowerCase();
-		if (dimensionfolder.contains(":")) {
-			dimensionfolder = dimensionfolder.split(":")[1];
+	public static String getSimpleDimensionString(Level level) {
+		String dimensionFolder = WorldFunctions.getWorldDimensionName(level).toLowerCase();
+		if (dimensionFolder.contains(":")) {
+			dimensionFolder = dimensionFolder.split(":")[1];
 		}
-		return dimensionfolder;
+
+		return dimensionFolder;
 	}
 }

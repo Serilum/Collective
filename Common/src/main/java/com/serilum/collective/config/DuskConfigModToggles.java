@@ -44,74 +44,78 @@ public class DuskConfigModToggles {
 		collectiveConfigLoaded = true;
 	}
 
-	public static void addKnownMod(String modid) {
-		if (!DuskConfigMod.isAlwaysEnabled(modid)) {
-			knownModIds.add(modid);
+	public static void addKnownMod(String modId) {
+		if (!DuskConfigMod.isAlwaysEnabled(modId)) {
+			knownModIds.add(modId);
 		}
 	}
 
 	public static List<String> getKnownModIds() {
-		List<String> modids = new ArrayList<>(knownModIds);
-		Collections.sort(modids);
-		return modids;
+		List<String> modIds = new ArrayList<>(knownModIds);
+		Collections.sort(modIds);
+		return modIds;
 	}
 
 	public static List<String> getListableModIds() {
-		List<String> modids = new ArrayList<>();
-		for (String modid : getKnownModIds()) {
-			if (!DuskConfigMod.hasRegisteredContent(modid)) {
-				modids.add(modid);
+		List<String> modIds = new ArrayList<>();
+
+		for (String modId : getKnownModIds()) {
+			if (!DuskConfigMod.hasRegisteredContent(modId)) {
+				modIds.add(modId);
 			}
 		}
-		return modids;
+
+		return modIds;
 	}
 
-	public static boolean hasConfigScreen(String modid) {
-		if (DuskConfigMod.configMods.containsKey(modid)) {
+	public static boolean hasConfigScreen(String modId) {
+		if (DuskConfigMod.configMods.containsKey(modId)) {
 			return true;
 		}
-		return knownModIds.contains(modid) && !DuskConfigMod.hasRegisteredContent(modid);
+
+		return knownModIds.contains(modId) && !DuskConfigMod.hasRegisteredContent(modId);
 	}
 
 	public static void addListOnlyMods() {
-		for (String modid : getKnownModIds()) {
-			if (hasConfigScreen(modid)) {
-				DuskConfigMod.addListOnlyMod(modid);
+		for (String modId : getKnownModIds()) {
+			if (hasConfigScreen(modId)) {
+				DuskConfigMod.addListOnlyMod(modId);
 			}
 		}
 	}
 
-	public static boolean isDisabledInList(Path gameConfigDirectory, String modid) {
-		return ConfigFunctions.isInIdList(getDisabledMods(gameConfigDirectory), modid);
+	public static boolean isDisabledInList(Path gameConfigDirectory, String modId) {
+		return ConfigFunctions.isInIdList(getDisabledMods(gameConfigDirectory), modId);
 	}
 
-	public static boolean isDisabledSerilumMod(String modid) {
-		if (!knownModIds.contains(modid)) {
+	public static boolean isDisabledSerilumMod(String modId) {
+		if (!knownModIds.contains(modId)) {
 			return false;
 		}
-		return isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), modid);
+
+		return isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), modId);
 	}
 
-	public static synchronized boolean syncModSwitches(Path gameConfigDirectory, String modid, boolean isBundled) {
-		if (DuskConfigMod.isAlwaysEnabled(modid)) {
+	public static synchronized boolean syncModSwitches(Path gameConfigDirectory, String modId, boolean isBundled) {
+		if (DuskConfigMod.isAlwaysEnabled(modId)) {
 			return true;
 		}
 
-		Map<String, Boolean> modSwitches = getModSwitches(gameConfigDirectory, modid, isBundled);
-		Map<String, Boolean> lastSyncedSwitches = DuskConfigToggleCache.getLastSyncedSwitches(gameConfigDirectory, modid);
+		Map<String, Boolean> modSwitches = getModSwitches(gameConfigDirectory, modId, isBundled);
+		Map<String, Boolean> lastSyncedSwitches = DuskConfigToggleCache.getLastSyncedSwitches(gameConfigDirectory, modId);
 
 		boolean enabled = getSyncedValue(modSwitches, lastSyncedSwitches);
-		setModSwitches(gameConfigDirectory, modid, modSwitches, enabled);
+		setModSwitches(gameConfigDirectory, modId, modSwitches, enabled);
 		return enabled;
 	}
 
-	public static void disableEverywhere(Path gameConfigDirectory, String modid) {
-		setEnabledEverywhere(gameConfigDirectory, modid, Services.MODLOADER.isJarJard(modid), false);
+	public static void disableEverywhere(Path gameConfigDirectory, String modId) {
+		setEnabledEverywhere(gameConfigDirectory, modId, Services.MODLOADER.isJarJard(modId), false);
 	}
 
-	public static void onConfigChanged(String modid) {
+	public static void onConfigChanged(String modId) {
 		Path gameConfigDirectory = DataFunctions.getGameConfigDirectoryPath();
-		if (modid.equals(CollectiveReference.MOD_ID)) {
+		if (modId.equals(CollectiveReference.MOD_ID)) {
 			for (String switchableModId : getSwitchableModIds()) {
 				boolean enabled = !isDisabledInList(gameConfigDirectory, switchableModId);
 				setEnabledEverywhere(gameConfigDirectory, switchableModId, Services.MODLOADER.isJarJard(switchableModId), enabled);
@@ -119,12 +123,12 @@ public class DuskConfigModToggles {
 			return;
 		}
 
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 		if (configMod == null) {
 			return;
 		}
 
-		if (ConfigFunctions.isBundleModId(modid)) {
+		if (ConfigFunctions.isBundleModId(modId)) {
 			for (DuskConfigEntry entry : configMod.entries) {
 				String bundledModId = ConfigFunctions.getBundledModId(entry.getName());
 				if (bundledModId != null) {
@@ -135,36 +139,37 @@ public class DuskConfigModToggles {
 		}
 
 		if (configMod.enableEntry != null) {
-			setEnabledEverywhere(gameConfigDirectory, modid, Services.MODLOADER.isJarJard(modid), Boolean.TRUE.equals(configMod.enableEntry.getValue()));
+			setEnabledEverywhere(gameConfigDirectory, modId, Services.MODLOADER.isJarJard(modId), Boolean.TRUE.equals(configMod.enableEntry.getValue()));
 		}
 	}
 
 	private static Set<String> getSwitchableModIds() {
-		Set<String> modids = new HashSet<>(knownModIds);
+		Set<String> modIds = new HashSet<>(knownModIds);
 		for (DuskConfigMod configMod : DuskConfigMod.configMods.values()) {
 			if (configMod.enableEntry != null) {
-				modids.add(configMod.modid);
+				modIds.add(configMod.modId);
 			}
 		}
-		return modids;
+
+		return modIds;
 	}
 
-	private static void setEnabledEverywhere(Path gameConfigDirectory, String modid, boolean isBundled, boolean enabled) {
-		Map<String, Boolean> modSwitches = getModSwitches(gameConfigDirectory, modid, isBundled);
-		setModSwitches(gameConfigDirectory, modid, modSwitches, enabled);
+	private static void setEnabledEverywhere(Path gameConfigDirectory, String modId, boolean isBundled, boolean enabled) {
+		Map<String, Boolean> modSwitches = getModSwitches(gameConfigDirectory, modId, isBundled);
+		setModSwitches(gameConfigDirectory, modId, modSwitches, enabled);
 	}
 
-	private static Map<String, Boolean> getModSwitches(Path gameConfigDirectory, String modid, boolean isBundled) {
+	private static Map<String, Boolean> getModSwitches(Path gameConfigDirectory, String modId, boolean isBundled) {
 		Map<String, Boolean> modSwitches = new LinkedHashMap<>();
-		modSwitches.put(collectiveListSwitch, !isDisabledInList(gameConfigDirectory, modid));
+		modSwitches.put(collectiveListSwitch, !isDisabledInList(gameConfigDirectory, modId));
 
-		Boolean enabledInModConfig = getModConfigValue(gameConfigDirectory, modid);
+		Boolean enabledInModConfig = getModConfigValue(gameConfigDirectory, modId);
 		if (enabledInModConfig != null) {
 			modSwitches.put(modConfigSwitch, enabledInModConfig);
 		}
 
 		if (isBundled) {
-			Boolean enabledInBundleConfig = getBundleConfigValue(gameConfigDirectory, modid);
+			Boolean enabledInBundleConfig = getBundleConfigValue(gameConfigDirectory, modId);
 			if (enabledInBundleConfig != null) {
 				modSwitches.put(bundleConfigSwitch, enabledInBundleConfig);
 			}
@@ -173,15 +178,15 @@ public class DuskConfigModToggles {
 		return modSwitches;
 	}
 
-	private static Boolean getModConfigValue(Path gameConfigDirectory, String modid) {
+	private static Boolean getModConfigValue(Path gameConfigDirectory, String modId) {
 		if (collectiveConfigLoaded) {
-			DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+			DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 			if (configMod != null && configMod.enableEntry != null) {
 				return Boolean.TRUE.equals(configMod.enableEntry.getValue());
 			}
 		}
 
-		return ConfigFunctions.getModEnableValue(getSerilumConfigDirectory(gameConfigDirectory), modid);
+		return ConfigFunctions.getModEnableValue(getSerilumConfigDirectory(gameConfigDirectory), modId);
 	}
 
 	private static boolean getSyncedValue(Map<String, Boolean> modSwitches, Map<String, Boolean> lastSyncedSwitches) {
@@ -215,20 +220,20 @@ public class DuskConfigModToggles {
 		return !switchValues.contains(false);
 	}
 
-	private static void setModSwitches(Path gameConfigDirectory, String modid, Map<String, Boolean> modSwitches, boolean enabled) {
+	private static void setModSwitches(Path gameConfigDirectory, String modId, Map<String, Boolean> modSwitches, boolean enabled) {
 		for (Map.Entry<String, Boolean> modSwitch : modSwitches.entrySet()) {
 			if (modSwitch.getValue().equals(enabled)) {
 				continue;
 			}
 
 			switch (modSwitch.getKey()) {
-				case collectiveListSwitch -> setListed(gameConfigDirectory, modid, !enabled);
-				case modConfigSwitch -> setModEnableValue(gameConfigDirectory, modid, enabled);
-				case bundleConfigSwitch -> setBundleConfigValue(gameConfigDirectory, modid, enabled);
+				case collectiveListSwitch -> setListed(gameConfigDirectory, modId, !enabled);
+				case modConfigSwitch -> setModEnableValue(gameConfigDirectory, modId, enabled);
+				case bundleConfigSwitch -> setBundleConfigValue(gameConfigDirectory, modId, enabled);
 			}
 		}
 
-		DuskConfigToggleCache.setLastSyncedSwitches(gameConfigDirectory, modid, modSwitches.keySet(), enabled);
+		DuskConfigToggleCache.setLastSyncedSwitches(gameConfigDirectory, modId, modSwitches.keySet(), enabled);
 	}
 
 	private static String getDisabledMods(Path gameConfigDirectory) {
@@ -244,20 +249,20 @@ public class DuskConfigModToggles {
 		return disabledMods;
 	}
 
-	private static void setListed(Path gameConfigDirectory, String modid, boolean disabled) {
-		if (isDisabledInList(gameConfigDirectory, modid) == disabled) {
+	private static void setListed(Path gameConfigDirectory, String modId, boolean disabled) {
+		if (isDisabledInList(gameConfigDirectory, modId) == disabled) {
 			return;
 		}
 
 		List<String> disabledIds = new ArrayList<>();
 		for (String rawId : getDisabledMods(gameConfigDirectory).split(",")) {
 			String id = rawId.strip();
-			if (!id.isEmpty() && !id.equalsIgnoreCase(modid)) {
+			if (!id.isEmpty() && !id.equalsIgnoreCase(modId)) {
 				disabledIds.add(id);
 			}
 		}
 		if (disabled) {
-			disabledIds.add(modid.toLowerCase(Locale.ROOT));
+			disabledIds.add(modId.toLowerCase(Locale.ROOT));
 		}
 		String disabledMods = String.join(",", disabledIds);
 
@@ -271,9 +276,9 @@ public class DuskConfigModToggles {
 		patchConfigFile(gameConfigDirectory, CollectiveReference.MOD_ID, disabledSerilumModsKey, disabledMods);
 	}
 
-	private static void setModEnableValue(Path gameConfigDirectory, String modid, boolean enabled) {
+	private static void setModEnableValue(Path gameConfigDirectory, String modId, boolean enabled) {
 		if (collectiveConfigLoaded) {
-			DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+			DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 			if (configMod != null) {
 				if (configMod.enableEntry != null && !Boolean.valueOf(enabled).equals(configMod.enableEntry.getValue())) {
 					configMod.enableEntry.setValue(enabled);
@@ -283,28 +288,29 @@ public class DuskConfigModToggles {
 			}
 		}
 
-		String enableKey = ConfigFunctions.getModEnableKey(getSerilumConfigDirectory(gameConfigDirectory), modid);
+		String enableKey = ConfigFunctions.getModEnableKey(getSerilumConfigDirectory(gameConfigDirectory), modId);
 		if (enableKey != null) {
-			patchConfigFile(gameConfigDirectory, modid, enableKey, enabled);
+			patchConfigFile(gameConfigDirectory, modId, enableKey, enabled);
 		}
 	}
 
-	private static Boolean getBundleConfigValue(Path gameConfigDirectory, String modid) {
-		if (!GlobalCaches.bundleConfigCache.containsKey(modid)) {
+	private static Boolean getBundleConfigValue(Path gameConfigDirectory, String modId) {
+		if (!GlobalCaches.bundleConfigCache.containsKey(modId)) {
 			GlobalCaches.bundleConfigCache.putAll(ConfigFunctions.getBundleModToggles(gameConfigDirectory));
 		}
-		return GlobalCaches.bundleConfigCache.get(modid);
+
+		return GlobalCaches.bundleConfigCache.get(modId);
 	}
 
-	private static void setBundleConfigValue(Path gameConfigDirectory, String modid, boolean enabled) {
+	private static void setBundleConfigValue(Path gameConfigDirectory, String modId, boolean enabled) {
 		for (File bundleConfigFile : ConfigFunctions.getBundleConfigFiles(gameConfigDirectory)) {
-			String enableKey = getBundleEnableKey(bundleConfigFile, modid);
+			String enableKey = getBundleEnableKey(bundleConfigFile, modId);
 			if (enableKey != null) {
 				setBundleEnableValue(gameConfigDirectory, getBundleModId(bundleConfigFile), enableKey, enabled);
 			}
 		}
 
-		GlobalCaches.bundleConfigCache.put(modid, enabled);
+		GlobalCaches.bundleConfigCache.put(modId, enabled);
 	}
 
 	private static void setBundleEnableValue(Path gameConfigDirectory, String bundleModId, String enableKey, boolean enabled) {
@@ -323,10 +329,10 @@ public class DuskConfigModToggles {
 		patchConfigFile(gameConfigDirectory, bundleModId, enableKey, enabled);
 	}
 
-	private static String getBundleEnableKey(File bundleConfigFile, String modid) {
+	private static String getBundleEnableKey(File bundleConfigFile, String modId) {
 		try {
 			for (String key : ConfigFunctions.readConfigJson(bundleConfigFile.toPath()).keySet()) {
-				if (modid.equals(ConfigFunctions.getBundledModId(key))) {
+				if (modId.equals(ConfigFunctions.getBundledModId(key))) {
 					return key;
 				}
 			}
@@ -339,8 +345,8 @@ public class DuskConfigModToggles {
 		return bundleConfigFile.getName().replace(".json5", "").replace(".json", "");
 	}
 
-	private static void patchConfigFile(Path gameConfigDirectory, String modid, String key, Object value) {
-		Path configPath = getConfigFilePath(gameConfigDirectory, modid);
+	private static void patchConfigFile(Path gameConfigDirectory, String modId, String key, Object value) {
+		Path configPath = getConfigFilePath(gameConfigDirectory, modId);
 		JsonObject json = new JsonObject();
 		if (Files.isRegularFile(configPath)) {
 			try {
@@ -374,12 +380,13 @@ public class DuskConfigModToggles {
 		catch (IOException ignored) { }
 	}
 
-	private static Path getConfigFilePath(Path gameConfigDirectory, String modid) {
-		Path json5Path = getSerilumConfigDirectory(gameConfigDirectory).resolve(modid + ".json5");
+	private static Path getConfigFilePath(Path gameConfigDirectory, String modId) {
+		Path json5Path = getSerilumConfigDirectory(gameConfigDirectory).resolve(modId + ".json5");
 		if (Files.isRegularFile(json5Path)) {
 			return json5Path;
 		}
-		return getSerilumConfigDirectory(gameConfigDirectory).resolve(modid + ".json");
+
+		return getSerilumConfigDirectory(gameConfigDirectory).resolve(modId + ".json");
 	}
 
 	private static Path getSerilumConfigDirectory(Path gameConfigDirectory) {

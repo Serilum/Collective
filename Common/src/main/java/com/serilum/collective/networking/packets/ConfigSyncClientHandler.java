@@ -7,7 +7,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 public class ConfigSyncClientHandler {
 	private static ClientPacketListener serverValuesConnection = null;
 
-	public static void apply(String modid, String serverValues) {
+	public static void apply(String modId, String serverValues) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.isLocalServer()) {
 			return;
@@ -15,7 +15,7 @@ public class ConfigSyncClientHandler {
 
 		restoreOwnValuesAfterLeavingServer();
 		serverValuesConnection = mc.getConnection();
-		DuskConfigSync.useServerValues(modid, serverValues);
+		DuskConfigSync.useServerValues(modId, serverValues);
 	}
 
 	public static void restoreOwnValuesAfterLeavingServer() {

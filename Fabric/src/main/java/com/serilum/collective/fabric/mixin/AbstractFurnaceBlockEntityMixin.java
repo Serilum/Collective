@@ -16,10 +16,10 @@ public class AbstractFurnaceBlockEntityMixin {
 	public void AbstractFurnaceBlockEntity_getBurnDuration(ServerLevel level, ItemStack fuelItem, CallbackInfoReturnable<Integer> ci) {
 		if (!fuelItem.isEmpty()) {
 			Item item = fuelItem.getItem();
-			int burntime = ci.getReturnValue();
-			int newburntime = CollectiveFurnaceEvents.CALCULATE_FURNACE_BURN_TIME.invoker().getFurnaceBurnTime(fuelItem, burntime);
-			if (burntime != newburntime) {
-				ci.setReturnValue(newburntime);
+			int burnTime = ci.getReturnValue();
+			int newBurnTime = CollectiveFurnaceEvents.CALCULATE_FURNACE_BURN_TIME.invoker().getFurnaceBurnTime(fuelItem, burnTime);
+			if (burnTime != newBurnTime) {
+				ci.setReturnValue(newBurnTime);
 			}
 		}
 	}

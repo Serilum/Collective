@@ -18,9 +18,10 @@ public class FabricCollectiveConfigScreen implements ModMenuApi {
 	@Override
 	public Map<String, ConfigScreenFactory<?>> getProvidedConfigScreenFactories() {
 		Map<String, ConfigScreenFactory<?>> factories = new HashMap<>();
-		for (String modid : DuskConfigModToggles.getKnownModIds()) {
-			if (DuskConfigModToggles.hasConfigScreen(modid)) {
-				factories.put(modid, parent -> DuskConfig.DuskConfigScreen.getScreen(parent, modid));
+
+		for (String modId : DuskConfigModToggles.getKnownModIds()) {
+			if (DuskConfigModToggles.hasConfigScreen(modId)) {
+				factories.put(modId, parent -> DuskConfig.DuskConfigScreen.getScreen(parent, modId));
 			}
 		}
 		return factories;

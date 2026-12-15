@@ -5,25 +5,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public class ExperienceFunctions {
-	public static boolean canConsumeXp(final Player ep, final int xp) {
-		if (ep.isCreative()) {
+	public static boolean canConsumeXp(final Player player, final int xp) {
+		if (player.isCreative()) {
 			return true;
 		}
-		return xp <= 0 || getPlayerXP(ep) >= xp;
+
+		return xp <= 0 || getPlayerXP(player) >= xp;
 	}
 
-	public static void consumeXp(final Player ep, final int xp) {
+	public static void consumeXp(final Player player, final int xp) {
 		if (xp <= 0) {
 			return;
 		}
 
-		final int playerXP = getPlayerXP(ep);
+		final int playerXP = getPlayerXP(player);
 		if (playerXP >= xp) {
-			addPlayerXP(ep, -xp);
+			addPlayerXP(player, -xp);
 		}
 
-		if (ep instanceof ServerPlayer) {
-			((ServerPlayer) ep).connection.send(new ClientboundEntityEventPacket(ep, (byte) 9));
+		if (player instanceof ServerPlayer) {
+			((ServerPlayer) player).connection.send(new ClientboundEntityEventPacket(player, (byte) 9));
 		}
 	}
 

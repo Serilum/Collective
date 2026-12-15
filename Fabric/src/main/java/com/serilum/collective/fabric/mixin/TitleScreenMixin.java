@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = TitleScreen.class, priority = 1001)
 public class TitleScreenMixin {
-	@Unique private static boolean loadedOnce = false;
+	@Unique private static boolean collective$loadedOnce = false;
 
 	@Inject(method = "init()V", at = @At(value = "TAIL"))
 	protected void init(CallbackInfo ci) {
-		if (!loadedOnce) {
+		if (!collective$loadedOnce) {
 			MainMenuLoadedCallback.MAIN_MENU_LOADED.invoker().onMainMenuLoaded();
-			loadedOnce = true;
+			collective$loadedOnce = true;
 		}
 	}
 }

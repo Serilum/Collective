@@ -6,9 +6,9 @@ import net.fabricmc.fabric.api.event.EventFactory;
 public class CollectiveLifecycleEvents {
 	private CollectiveLifecycleEvents() { }
 	 
-	public static final Event<Minecraft_Loaded> MINECRAFT_LOADED = EventFactory.createArrayBacked(Minecraft_Loaded.class, callbacks -> (isclient) -> {
+	public static final Event<Minecraft_Loaded> MINECRAFT_LOADED = EventFactory.createArrayBacked(Minecraft_Loaded.class, callbacks -> (isClient) -> {
 		for (Minecraft_Loaded callback : callbacks) {
-			callback.onMinecraftLoad(isclient);
+			callback.onMinecraftLoad(isClient);
 		}
 	});
 
@@ -20,7 +20,7 @@ public class CollectiveLifecycleEvents {
     
 	@FunctionalInterface
 	public interface Minecraft_Loaded {
-		 void onMinecraftLoad(boolean isclient);
+		 void onMinecraftLoad(boolean isClient);
 	}
 
 	public interface Default_Language_Loaded {

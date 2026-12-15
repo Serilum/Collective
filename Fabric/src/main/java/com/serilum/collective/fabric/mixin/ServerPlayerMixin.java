@@ -1,6 +1,6 @@
 package com.serilum.collective.fabric.mixin;
 
-import com.serilum.collective.data.IEntityDataHolder;
+import com.serilum.collective.data.EntityDataHolder;
 import com.serilum.collective.fabric.callbacks.CollectivePlayerEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +37,7 @@ public class ServerPlayerMixin {
 
 	@Inject(method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V", at = @At(value = "TAIL"))
 	public void ServerPlayer_restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
-		CompoundTag stored = ((IEntityDataHolder)oldPlayer).collective_getStored();
-		((IEntityDataHolder)this).collective_setStored(stored);
+		CompoundTag stored = ((EntityDataHolder)oldPlayer).collective$getStored();
+		((EntityDataHolder)this).collective$setStored(stored);
 	}
 }

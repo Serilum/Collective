@@ -8,18 +8,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TileEntityFunctions {
-	public static void updateTileEntity(Level world, BlockPos pos) {
-		BlockEntity tileentity = world.getBlockEntity(pos); // CHECK FOR NULL
-		updateTileEntity(world, pos, tileentity);
+	public static void updateTileEntity(Level level, BlockPos pos) {
+		BlockEntity blockEntity = level.getBlockEntity(pos);
+		updateTileEntity(level, pos, blockEntity);
 	}
-	public static void updateTileEntity(Level world, BlockPos pos, BlockEntity tileentity) {
-		BlockState state = world.getBlockState(pos);
-		updateTileEntity(world, pos, state, tileentity);
+	public static void updateTileEntity(Level level, BlockPos pos, BlockEntity blockEntity) {
+		BlockState state = level.getBlockState(pos);
+		updateTileEntity(level, pos, state, blockEntity);
 	}
-	public static void updateTileEntity(Level world, BlockPos pos, BlockState state, BlockEntity tileentity) {
-		world.setBlocksDirty(pos, state, state);
-		world.sendBlockUpdated(pos, state, state, 3);
-		tileentity.setChanged();
+	public static void updateTileEntity(Level level, BlockPos pos, BlockState state, BlockEntity blockEntity) {
+		level.setBlocksDirty(pos, state, state);
+		level.sendBlockUpdated(pos, state, state, 3);
+		blockEntity.setChanged();
 	}
 
 	public static void setMobSpawnerDelay(BaseSpawner spawner, int delay) {

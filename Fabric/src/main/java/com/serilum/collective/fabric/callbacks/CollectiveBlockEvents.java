@@ -39,9 +39,9 @@ public class CollectiveBlockEvents {
 		return true;
 	});
     
-	public static final Event<On_Neighbour_Notify> NEIGHBOUR_NOTIFY = EventFactory.createArrayBacked(On_Neighbour_Notify.class, callbacks -> (world, pos, state, notifiedSides, forceRedstoneUpdate) -> {
+	public static final Event<On_Neighbour_Notify> NEIGHBOUR_NOTIFY = EventFactory.createArrayBacked(On_Neighbour_Notify.class, callbacks -> (level, pos, state, notifiedSides, forceRedstoneUpdate) -> {
 		for (On_Neighbour_Notify callback : callbacks) {
-			if (!callback.onNeighbourNotify(world, pos, state, notifiedSides, forceRedstoneUpdate)) {
+			if (!callback.onNeighbourNotify(level, pos, state, notifiedSides, forceRedstoneUpdate)) {
 				return false;
 			}
 		}
@@ -49,15 +49,15 @@ public class CollectiveBlockEvents {
 		return true;
 	});
 	
-	public static final Event<Possible_Portal_Spawn> ON_NETHER_PORTAL_SPAWN = EventFactory.createArrayBacked(Possible_Portal_Spawn.class, callbacks -> (world, pos, shape) -> {
+	public static final Event<Possible_Portal_Spawn> ON_NETHER_PORTAL_SPAWN = EventFactory.createArrayBacked(Possible_Portal_Spawn.class, callbacks -> (level, pos, shape) -> {
 		for (Possible_Portal_Spawn callback : callbacks) {
-			callback.onPossiblePortal(world, pos, shape);
+			callback.onPossiblePortal(level, pos, shape);
 		}
 	});
     
-	public static final Event<Block_Right_Click> BLOCK_RIGHT_CLICK = EventFactory.createArrayBacked(Block_Right_Click.class, callbacks -> (world, player, hand, pos, hitVec) -> {
+	public static final Event<Block_Right_Click> BLOCK_RIGHT_CLICK = EventFactory.createArrayBacked(Block_Right_Click.class, callbacks -> (level, player, hand, pos, hitVec) -> {
 		for (Block_Right_Click callback : callbacks) {
-			if (!callback.onBlockRightClick(world, player, hand, pos, hitVec)) {
+			if (!callback.onBlockRightClick(level, player, hand, pos, hitVec)) {
 				return false;
 			}
 		}
@@ -65,9 +65,9 @@ public class CollectiveBlockEvents {
 		return true;
 	});
 
-	public static final Event<Block_Left_Click> BLOCK_LEFT_CLICK = EventFactory.createArrayBacked(Block_Left_Click.class, callbacks -> (world, player, pos, direction) -> {
+	public static final Event<Block_Left_Click> BLOCK_LEFT_CLICK = EventFactory.createArrayBacked(Block_Left_Click.class, callbacks -> (level, player, pos, direction) -> {
 		for (Block_Left_Click callback : callbacks) {
-			if (!callback.onBlockLeftClick(world, player, pos, direction)) {
+			if (!callback.onBlockLeftClick(level, player, pos, direction)) {
 				return false;
 			}
 		}
@@ -87,21 +87,21 @@ public class CollectiveBlockEvents {
 	
 	@FunctionalInterface
 	public interface On_Neighbour_Notify {
-		 boolean onNeighbourNotify(Level world, BlockPos pos, BlockState state, EnumSet<Direction> notifiedSides, boolean forceRedstoneUpdate);
+		 boolean onNeighbourNotify(Level level, BlockPos pos, BlockState state, EnumSet<Direction> notifiedSides, boolean forceRedstoneUpdate);
 	}
     
 	@FunctionalInterface
 	public interface Possible_Portal_Spawn {
-		 void onPossiblePortal(Level world, BlockPos pos, PortalShape shape);
+		 void onPossiblePortal(Level level, BlockPos pos, PortalShape shape);
 	}
 	
 	@FunctionalInterface
 	public interface Block_Right_Click {
-		 boolean onBlockRightClick(Level world, Player player, InteractionHand hand, BlockPos pos, BlockHitResult hitVec);
+		 boolean onBlockRightClick(Level level, Player player, InteractionHand hand, BlockPos pos, BlockHitResult hitVec);
 	}
 
 	@FunctionalInterface
 	public interface Block_Left_Click {
-		boolean onBlockLeftClick(Level world, Player player, BlockPos pos, Direction direction);
+		boolean onBlockLeftClick(Level level, Player player, BlockPos pos, Direction direction);
 	}
 }

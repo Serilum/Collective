@@ -1,6 +1,6 @@
 package com.serilum.collective.neoforge.mixin;
 
-import com.serilum.collective.data.IEntityDataHolder;
+import com.serilum.collective.data.EntityDataHolder;
 import com.serilum.collective.services.helpers.EntityDataHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -13,28 +13,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = Entity.class, priority = 1001)
-public class EntityMixin implements IEntityDataHolder {
-	@Unique private CompoundTag collective_stored = new CompoundTag();
+public class EntityMixin implements EntityDataHolder {
+	@Unique private CompoundTag collective$stored = new CompoundTag();
 
 	@Override
-	public CompoundTag collective_getStored() {
-		return collective_stored;
+	public CompoundTag collective$getStored() {
+		return collective$stored;
 	}
 
 	@Override
-	public void collective_setStored(CompoundTag data) {
-		collective_stored = data;
+	public void collective$setStored(CompoundTag data) {
+		collective$stored = data;
 	}
 
 	@Inject(method = "saveWithoutId(Lnet/minecraft/world/level/storage/ValueOutput;)V", at = @At(value = "TAIL"))
 	public void Entity_saveWithoutId(ValueOutput output, CallbackInfo ci) {
-		if (!collective_stored.isEmpty()) {
-			output.store(EntityDataHelper.KEY, CompoundTag.CODEC, collective_stored);
+		if (!collective$stored.isEmpty()) {
+			output.store(EntityDataHelper.KEY, CompoundTag.CODEC, collective$stored);
 		}
 	}
 
 	@Inject(method = "load(Lnet/minecraft/world/level/storage/ValueInput;)V", at = @At(value = "TAIL"))
 	public void Entity_load(ValueInput input, CallbackInfo ci) {
-		collective_stored = input.read(EntityDataHelper.KEY, CompoundTag.CODEC).orElse(new CompoundTag());
+		collective$stored = input.read(EntityDataHelper.KEY, CompoundTag.CODEC).orElse(new CompoundTag());
 	}
 }

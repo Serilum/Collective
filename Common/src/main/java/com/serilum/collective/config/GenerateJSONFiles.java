@@ -21,20 +21,20 @@ public class GenerateJSONFiles {
 	private static final List<String> requestedJsonFiles = new CopyOnWriteArrayList<>();
 	private static final Map<String, List<String>> requestedJsonFilesPerMod = new ConcurrentHashMap<>();
 
-	public static void requestJSONFile(String modid, List<String> fileNames) {
+	public static void requestJSONFile(String modId, List<String> fileNames) {
 		for (String fileName : fileNames) {
-			requestJSONFile(modid, fileName);
+			requestJSONFile(modId, fileName);
 		}
 	}
-	public static synchronized void requestJSONFile(String modid, String fileName) {
+	public static synchronized void requestJSONFile(String modId, String fileName) {
 		if (!requestedJsonFiles.contains(fileName)) {
 			requestedJsonFiles.add(fileName);
 		}
 
-		List<String> modFiles = requestedJsonFilesPerMod.get(modid);
+		List<String> modFiles = requestedJsonFilesPerMod.get(modId);
 		if (modFiles == null) {
 			modFiles = new CopyOnWriteArrayList<>();
-			requestedJsonFilesPerMod.put(modid, modFiles);
+			requestedJsonFilesPerMod.put(modId, modFiles);
 		}
 		if (!modFiles.contains(fileName)) {
 			modFiles.add(fileName);
@@ -42,7 +42,7 @@ public class GenerateJSONFiles {
 
 		createFromBundledFileIfMissing(fileName);
 
-		Constants.LOG.info("JSON file '{}' generation requested by mod '{}'.", fileName, modid);
+		Constants.LOG.info("JSON file '{}' generation requested by mod '{}'.", fileName, modId);
 	}
 
 	private static void createFromBundledFileIfMissing(String fileName) {
@@ -79,8 +79,8 @@ public class GenerateJSONFiles {
 		writer.close();
 	}
 
-	public static List<String> getRequestedFiles(String modid) {
-		List<String> modFiles = requestedJsonFilesPerMod.get(modid);
+	public static List<String> getRequestedFiles(String modId) {
+		List<String> modFiles = requestedJsonFilesPerMod.get(modId);
 		if (modFiles == null) {
 			return new ArrayList<>();
 		}
@@ -95,8 +95,8 @@ public class GenerateJSONFiles {
 			return;
 		}
 
-		String dirpath = DataFunctions.getConfigDirectory() + File.separator + CollectiveReference.MOD_ID;
-		File dir = new File(dirpath);
+		String dirPath = DataFunctions.getConfigDirectory() + File.separator + CollectiveReference.MOD_ID;
+		File dir = new File(dirPath);
 		if (!dir.isDirectory()) {
 			boolean ignored = dir.mkdirs();
 		}
@@ -117,9 +117,9 @@ public class GenerateJSONFiles {
 				}
 			}
 
-			JSONCallback.JSON_FILE_AVAILABLE.invoker().onJsonFileAvailable(dirpath, fileName, isCreated, jsonElement);
+			JSONCallback.JSON_FILE_AVAILABLE.invoker().onJsonFileAvailable(dirPath, fileName, isCreated, jsonElement);
 		}
 
-		JSONCallback.ALL_JSON_FILES_AVAILABLE.invoker().onAllJsonFilesAvailable(dirpath);
+		JSONCallback.ALL_JSON_FILES_AVAILABLE.invoker().onAllJsonFilesAvailable(dirPath);
 	}
 }

@@ -36,75 +36,78 @@ public class ConfigFunctions {
 	public static final String tveConfigFolderName = "TVE";
 	private static final Map<String, Map<String, JsonPrimitive>> worldCreationValues = new ConcurrentHashMap<>();
 
-	public static String getConfigValue(String modid, String key) {
-		return getConfigValues(modid).get(key);
+	public static String getConfigValue(String modId, String key) {
+		return getConfigValues(modId).get(key);
 	}
 
-	public static HashMap<String, String> getConfigValues(String modid) {
-		DuskConfigMigration.moveToSerilumConfigDirectory(modid);
-		return getConfigValues(DataFunctions.getConfigDirectoryPath(), modid);
+	public static HashMap<String, String> getConfigValues(String modId) {
+		DuskConfigMigration.moveToSerilumConfigDirectory(modId);
+		return getConfigValues(DataFunctions.getConfigDirectoryPath(), modId);
 	}
 
-	public static String getConfigString(String modid, String key, String fallback) {
-		if (getLoadedConfigValue(modid, key) instanceof String value) {
+	public static String getConfigString(String modId, String key, String fallback) {
+		if (getLoadedConfigValue(modId, key) instanceof String value) {
 			return value;
 		}
 		return fallback;
 	}
-	public static String getConfigString(MinecraftServer server, String modid, String key, String fallback) {
-		JsonElement worldValue = getWorldConfigValue(server, modid, key);
+	public static String getConfigString(MinecraftServer server, String modId, String key, String fallback) {
+		JsonElement worldValue = getWorldConfigValue(server, modId, key);
 		if (worldValue != null && worldValue.isJsonPrimitive()) {
 			return worldValue.getAsString();
 		}
-		return getConfigString(modid, key, fallback);
+
+		return getConfigString(modId, key, fallback);
 	}
 
-	public static boolean getConfigBoolean(String modid, String key, boolean fallback) {
-		if (getLoadedConfigValue(modid, key) instanceof Boolean value) {
+	public static boolean getConfigBoolean(String modId, String key, boolean fallback) {
+		if (getLoadedConfigValue(modId, key) instanceof Boolean value) {
 			return value;
 		}
 		return fallback;
 	}
-	public static boolean getConfigBoolean(MinecraftServer server, String modid, String key, boolean fallback) {
-		JsonElement worldValue = getWorldConfigValue(server, modid, key);
+	public static boolean getConfigBoolean(MinecraftServer server, String modId, String key, boolean fallback) {
+		JsonElement worldValue = getWorldConfigValue(server, modId, key);
 		if (worldValue != null && worldValue.isJsonPrimitive() && worldValue.getAsJsonPrimitive().isBoolean()) {
 			return worldValue.getAsBoolean();
 		}
-		return getConfigBoolean(modid, key, fallback);
+
+		return getConfigBoolean(modId, key, fallback);
 	}
 
-	public static int getConfigInt(String modid, String key, int fallback) {
-		if (getLoadedConfigValue(modid, key) instanceof Integer value) {
+	public static int getConfigInt(String modId, String key, int fallback) {
+		if (getLoadedConfigValue(modId, key) instanceof Integer value) {
 			return value;
 		}
 		return fallback;
 	}
-	public static int getConfigInt(MinecraftServer server, String modid, String key, int fallback) {
-		JsonElement worldValue = getWorldConfigValue(server, modid, key);
+	public static int getConfigInt(MinecraftServer server, String modId, String key, int fallback) {
+		JsonElement worldValue = getWorldConfigValue(server, modId, key);
 		if (worldValue != null && worldValue.isJsonPrimitive() && worldValue.getAsJsonPrimitive().isNumber()) {
 			return worldValue.getAsInt();
 		}
-		return getConfigInt(modid, key, fallback);
+
+		return getConfigInt(modId, key, fallback);
 	}
 
-	public static void setWorldConfigValue(MinecraftServer server, String modid, String key, String value) {
-		writeWorldConfigValue(server, modid, key, new JsonPrimitive(value));
+	public static void setWorldConfigValue(MinecraftServer server, String modId, String key, String value) {
+		writeWorldConfigValue(server, modId, key, new JsonPrimitive(value));
 	}
-	public static void setWorldConfigValue(MinecraftServer server, String modid, String key, boolean value) {
-		writeWorldConfigValue(server, modid, key, new JsonPrimitive(value));
+	public static void setWorldConfigValue(MinecraftServer server, String modId, String key, boolean value) {
+		writeWorldConfigValue(server, modId, key, new JsonPrimitive(value));
 	}
-	public static void setWorldConfigValue(MinecraftServer server, String modid, String key, int value) {
-		writeWorldConfigValue(server, modid, key, new JsonPrimitive(value));
+	public static void setWorldConfigValue(MinecraftServer server, String modId, String key, int value) {
+		writeWorldConfigValue(server, modId, key, new JsonPrimitive(value));
 	}
 
-	public static void setWorldCreationValue(String modid, String key, String value) {
-		putWorldCreationValue(modid, key, new JsonPrimitive(value));
+	public static void setWorldCreationValue(String modId, String key, String value) {
+		putWorldCreationValue(modId, key, new JsonPrimitive(value));
 	}
-	public static void setWorldCreationValue(String modid, String key, boolean value) {
-		putWorldCreationValue(modid, key, new JsonPrimitive(value));
+	public static void setWorldCreationValue(String modId, String key, boolean value) {
+		putWorldCreationValue(modId, key, new JsonPrimitive(value));
 	}
-	public static void setWorldCreationValue(String modid, String key, int value) {
-		putWorldCreationValue(modid, key, new JsonPrimitive(value));
+	public static void setWorldCreationValue(String modId, String key, int value) {
+		putWorldCreationValue(modId, key, new JsonPrimitive(value));
 	}
 
 	public static void saveWorldCreationValues(MinecraftServer server) {
@@ -119,17 +122,17 @@ public class ConfigFunctions {
 		}
 	}
 
-	private static void putWorldCreationValue(String modid, String key, JsonPrimitive value) {
-		Map<String, JsonPrimitive> modValues = worldCreationValues.get(modid);
+	private static void putWorldCreationValue(String modId, String key, JsonPrimitive value) {
+		Map<String, JsonPrimitive> modValues = worldCreationValues.get(modId);
 		if (modValues == null) {
 			modValues = new ConcurrentHashMap<>();
-			worldCreationValues.put(modid, modValues);
+			worldCreationValues.put(modId, modValues);
 		}
 		modValues.put(key, value);
 	}
 
-	private static Object getLoadedConfigValue(String modid, String key) {
-		DuskConfigMod configMod = getEnabledConfigMod(modid);
+	private static Object getLoadedConfigValue(String modId, String key) {
+		DuskConfigMod configMod = getEnabledConfigMod(modId);
 		if (configMod == null) {
 			return null;
 		}
@@ -142,23 +145,24 @@ public class ConfigFunctions {
 		return null;
 	}
 
-	private static JsonElement getWorldConfigValue(MinecraftServer server, String modid, String key) {
-		if (getEnabledConfigMod(modid) == null) {
+	private static JsonElement getWorldConfigValue(MinecraftServer server, String modId, String key) {
+		if (getEnabledConfigMod(modId) == null) {
 			return null;
 		}
-		return getWorldConfigJson(server, modid).get(key);
+
+		return getWorldConfigJson(server, modId).get(key);
 	}
 
-	private static DuskConfigMod getEnabledConfigMod(String modid) {
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
-		if (configMod == null || configMod.isDisabled || DuskConfigModToggles.isDisabledSerilumMod(modid)) {
+	private static DuskConfigMod getEnabledConfigMod(String modId) {
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
+		if (configMod == null || configMod.isDisabled || DuskConfigModToggles.isDisabledSerilumMod(modId)) {
 			return null;
 		}
 		return configMod;
 	}
 
-	private static JsonObject getWorldConfigJson(MinecraftServer server, String modid) {
-		Path worldConfigPath = getWorldConfigPath(server, modid);
+	private static JsonObject getWorldConfigJson(MinecraftServer server, String modId) {
+		Path worldConfigPath = getWorldConfigPath(server, modId);
 		if (!Files.isRegularFile(worldConfigPath)) {
 			return new JsonObject();
 		}
@@ -170,11 +174,11 @@ public class ConfigFunctions {
 		return new JsonObject();
 	}
 
-	private static void writeWorldConfigValue(MinecraftServer server, String modid, String key, JsonPrimitive value) {
-		JsonObject worldConfigJson = getWorldConfigJson(server, modid);
+	private static void writeWorldConfigValue(MinecraftServer server, String modId, String key, JsonPrimitive value) {
+		JsonObject worldConfigJson = getWorldConfigJson(server, modId);
 		worldConfigJson.add(key, value);
 
-		File worldConfigFile = getWorldConfigPath(server, modid).toFile();
+		File worldConfigFile = getWorldConfigPath(server, modId).toFile();
 		boolean ignored = worldConfigFile.getParentFile().mkdirs();
 		writeJsonFile(worldConfigFile, worldConfigJson);
 	}
@@ -188,19 +192,19 @@ public class ConfigFunctions {
 		catch (IOException ignored) { }
 	}
 
-	private static Path getWorldConfigPath(MinecraftServer server, String modid) {
-		return Path.of(WorldFunctions.getWorldPath(server), "data", modid, "config.json");
+	private static Path getWorldConfigPath(MinecraftServer server, String modId) {
+		return Path.of(WorldFunctions.getWorldPath(server), "data", modId, "config.json");
 	}
 
-	public static List<String> getRawConfigValues(String modid) {
-		return getRawConfigValues(modid, false);
+	public static List<String> getRawConfigValues(String modId) {
+		return getRawConfigValues(modId, false);
 	}
 
-	public static List<String> getRawConfigValues(String modid, boolean tve) {
-		DuskConfigMigration.moveToSerilumConfigDirectory(modid);
+	public static List<String> getRawConfigValues(String modId, boolean inTveFolder) {
+		DuskConfigMigration.moveToSerilumConfigDirectory(modId);
 
 		List<String> values = new ArrayList<>();
-		for (Map.Entry<String, JsonElement> entry : getConfigJson(getConfigDirectoryPath(tve), modid).entrySet()) {
+		for (Map.Entry<String, JsonElement> entry : getConfigJson(getConfigDirectoryPath(inTveFolder), modId).entrySet()) {
 			if (entry.getKey().equals("//")) {
 				continue;
 			}
@@ -217,30 +221,30 @@ public class ConfigFunctions {
 		return values;
 	}
 
-	public static HashMap<String, String> getDictValues(String modid) {
-		return getDictValues(modid, false);
+	public static HashMap<String, String> getDictValues(String modId) {
+		return getDictValues(modId, false);
 	}
 
-	public static HashMap<String, String> getDictValues(String modid, boolean tve) {
-		DuskConfigMigration.moveToSerilumConfigDirectory(modid);
-		return getConfigValues(getConfigDirectoryPath(tve), modid);
+	public static HashMap<String, String> getDictValues(String modId, boolean inTveFolder) {
+		DuskConfigMigration.moveToSerilumConfigDirectory(modId);
+		return getConfigValues(getConfigDirectoryPath(inTveFolder), modId);
 	}
 
-	public static boolean isModEnabled(String modid) {
-		return isModEnabled(DataFunctions.getGameConfigDirectoryPath(), modid);
+	public static boolean isModEnabled(String modId) {
+		return isModEnabled(DataFunctions.getGameConfigDirectoryPath(), modId);
 	}
 
-	public static boolean isModEnabled(Path gameConfigDirectory, String modid) {
-		return isModEnabled(gameConfigDirectory, modid, Services.MODLOADER.isJarJard(modid));
+	public static boolean isModEnabled(Path gameConfigDirectory, String modId) {
+		return isModEnabled(gameConfigDirectory, modId, Services.MODLOADER.isJarJard(modId));
 	}
 
-	public static boolean isModEnabled(Path gameConfigDirectory, String modid, boolean isBundled) {
-		DuskConfigMigration.moveToSerilumConfigDirectory(gameConfigDirectory, modid);
-		return DuskConfigModToggles.syncModSwitches(gameConfigDirectory, modid, isBundled);
+	public static boolean isModEnabled(Path gameConfigDirectory, String modId, boolean isBundled) {
+		DuskConfigMigration.moveToSerilumConfigDirectory(gameConfigDirectory, modId);
+		return DuskConfigModToggles.syncModSwitches(gameConfigDirectory, modId, isBundled);
 	}
 
-	public static Boolean getModEnableValue(Path configDirectory, String modid) {
-		JsonObject json = getConfigJson(configDirectory, modid);
+	public static Boolean getModEnableValue(Path configDirectory, String modId) {
+		JsonObject json = getConfigJson(configDirectory, modId);
 		String enableKey = getModEnableKey(json);
 		if (enableKey == null) {
 			return null;
@@ -248,12 +252,12 @@ public class ConfigFunctions {
 		return !getValueString(getEntryValue(json.get(enableKey))).equalsIgnoreCase("false");
 	}
 
-	public static String getModEnableKey(String modid) {
-		return getModEnableKey(DataFunctions.getConfigDirectoryPath(), modid);
+	public static String getModEnableKey(String modId) {
+		return getModEnableKey(DataFunctions.getConfigDirectoryPath(), modId);
 	}
 
-	public static String getModEnableKey(Path configDirectory, String modid) {
-		return getModEnableKey(getConfigJson(configDirectory, modid));
+	public static String getModEnableKey(Path configDirectory, String modId) {
+		return getModEnableKey(getConfigJson(configDirectory, modId));
 	}
 
 	public static boolean isInIdList(String idList, String id) {
@@ -408,8 +412,8 @@ public class ConfigFunctions {
 		return key.replaceFirst("enable", "");
 	}
 
-	public static boolean isBundleModId(String modid) {
-		return modid.startsWith("serilum") && modid.contains("bundle");
+	public static boolean isBundleModId(String modId) {
+		return modId.startsWith("serilum") && modId.contains("bundle");
 	}
 
 	public static JsonObject readConfigJson(Path configPath) throws IOException {
@@ -445,9 +449,10 @@ public class ConfigFunctions {
 		return value.toString();
 	}
 
-	public static HashMap<String, String> getConfigValues(Path configDirectory, String modid) {
+	public static HashMap<String, String> getConfigValues(Path configDirectory, String modId) {
 		HashMap<String, String> values = new HashMap<>();
-		for (Map.Entry<String, JsonElement> entry : getConfigJson(configDirectory, modid).entrySet()) {
+
+		for (Map.Entry<String, JsonElement> entry : getConfigJson(configDirectory, modId).entrySet()) {
 			if (entry.getKey().equals("//")) {
 				continue;
 			}
@@ -457,10 +462,10 @@ public class ConfigFunctions {
 		return values;
 	}
 
-	private static JsonObject getConfigJson(Path configDirectory, String modid) {
-		Path configPath = configDirectory.resolve(modid + ".json5");
+	private static JsonObject getConfigJson(Path configDirectory, String modId) {
+		Path configPath = configDirectory.resolve(modId + ".json5");
 		if (!Files.isRegularFile(configPath)) {
-			configPath = configDirectory.resolve(modid + ".json");
+			configPath = configDirectory.resolve(modId + ".json");
 		}
 
 		try {
@@ -479,8 +484,8 @@ public class ConfigFunctions {
 		return null;
 	}
 
-	private static Path getConfigDirectoryPath(boolean tve) {
-		if (tve) {
+	private static Path getConfigDirectoryPath(boolean inTveFolder) {
+		if (inTveFolder) {
 			return DataFunctions.getConfigDirectoryPath().resolve(tveConfigFolderName);
 		}
 		return DataFunctions.getConfigDirectoryPath();

@@ -26,19 +26,19 @@ public class DuskConfigMigration {
 	private static final Gson gson = new GsonBuilder().disableHtmlEscaping().create();
 	private static final Map<String, List<Predicate<JsonObject>>> oldSettingsMergers = new ConcurrentHashMap<>();
 
-	public static void addOldSettingsMerger(String modid, Predicate<JsonObject> merger) {
-		oldSettingsMergers.computeIfAbsent(modid, ignored -> new ArrayList<>()).add(merger);
+	public static void addOldSettingsMerger(String modId, Predicate<JsonObject> merger) {
+		oldSettingsMergers.computeIfAbsent(modId, ignored -> new ArrayList<>()).add(merger);
 	}
 
-	public static void moveToSerilumConfigDirectory(String modid) {
-		moveToSerilumConfigDirectory(DataFunctions.getGameConfigDirectoryPath(), modid);
+	public static void moveToSerilumConfigDirectory(String modId) {
+		moveToSerilumConfigDirectory(DataFunctions.getGameConfigDirectoryPath(), modId);
 	}
 
-	public static void moveToSerilumConfigDirectory(Path gameConfigDirectory, String modid) {
+	public static void moveToSerilumConfigDirectory(Path gameConfigDirectory, String modId) {
 		Path serilumConfigDirectory = gameConfigDirectory.resolve(ConfigFunctions.serilumConfigFolderName);
 
-		moveModConfigPaths(gameConfigDirectory, serilumConfigDirectory, modid);
-		moveModConfigPaths(gameConfigDirectory.resolve(ConfigFunctions.tveConfigFolderName), serilumConfigDirectory.resolve(ConfigFunctions.tveConfigFolderName), modid);
+		moveModConfigPaths(gameConfigDirectory, serilumConfigDirectory, modId);
+		moveModConfigPaths(gameConfigDirectory.resolve(ConfigFunctions.tveConfigFolderName), serilumConfigDirectory.resolve(ConfigFunctions.tveConfigFolderName), modId);
 	}
 
 	public static void moveBundleConfigFiles(Path gameConfigDirectory) {
@@ -58,13 +58,13 @@ public class DuskConfigMigration {
 	public static boolean importOldConfigFiles(DuskConfigMod configMod) {
 		boolean imported = false;
 		try {
-			Path json5Path = configMod.path.resolveSibling(configMod.modid + ".json5");
+			Path json5Path = configMod.path.resolveSibling(configMod.modId + ".json5");
 			if (Files.exists(json5Path)) {
 				Files.move(json5Path, configMod.path, StandardCopyOption.REPLACE_EXISTING);
 				imported = true;
 			}
 
-			Path tomlPath = configMod.path.resolveSibling(configMod.modid + "-common.toml");
+			Path tomlPath = configMod.path.resolveSibling(configMod.modId + "-common.toml");
 			if (Files.exists(tomlPath)) {
 				convertTomlToJson(tomlPath, configMod.path);
 				imported = true;
@@ -99,7 +99,7 @@ public class DuskConfigMigration {
 			added = true;
 		}
 
-		for (Predicate<JsonObject> merger : oldSettingsMergers.getOrDefault(configMod.modid, List.of())) {
+		for (Predicate<JsonObject> merger : oldSettingsMergers.getOrDefault(configMod.modId, List.of())) {
 			if (merger.test(json)) {
 				added = true;
 			}
@@ -107,14 +107,14 @@ public class DuskConfigMigration {
 		return added;
 	}
 
-	private static void moveModConfigPaths(Path oldDirectory, Path newDirectory, String modid) {
-		for (String name : List.of(modid + ".json", modid + ".json5", modid + "-common.toml", modid + ".json.unreadable", modid)) {
+	private static void moveModConfigPaths(Path oldDirectory, Path newDirectory, String modId) {
+		for (String name : List.of(modId + ".json", modId + ".json5", modId + "-common.toml", modId + ".json.unreadable", modId)) {
 			moveConfigPath(oldDirectory.resolve(name), newDirectory.resolve(name));
 		}
 	}
 
-	public static String takeDisabledIdsFromFile(String modid, String fileName) {
-		Path filePath = DataFunctions.getConfigDirectoryPath().resolve(modid).resolve(fileName);
+	public static String takeDisabledIdsFromFile(String modId, String fileName) {
+		Path filePath = DataFunctions.getConfigDirectoryPath().resolve(modId).resolve(fileName);
 		if (!Files.isRegularFile(filePath)) {
 			return null;
 		}
@@ -188,13 +188,13 @@ public class DuskConfigMigration {
 				continue;
 			}
 
-			String[] linespl = line.split(" = ", 2);
-			if (linespl.length != 2) {
+			String[] lineSplit = line.split(" = ", 2);
+			if (lineSplit.length != 2) {
 				continue;
 			}
 
-			String key = linespl[0];
-			String rawValue = linespl[1].strip();
+			String key = lineSplit[0];
+			String rawValue = lineSplit[1].strip();
 
 			if (rawValue.equals("true") || rawValue.equals("false")) {
 				json.addProperty(key, Boolean.parseBoolean(rawValue));

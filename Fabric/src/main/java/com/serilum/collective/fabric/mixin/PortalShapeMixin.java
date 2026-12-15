@@ -18,7 +18,7 @@ public class PortalShapeMixin {
 	
 	@Inject(method = "createPortalBlocks(Lnet/minecraft/world/level/LevelAccessor;)V", at = @At(value= "HEAD"))
 	public void createPortalBlocks(LevelAccessor levelAccessor, CallbackInfo ci) {
-		PortalShape portalshape = (PortalShape)(Object)this;
-		CollectiveBlockEvents.ON_NETHER_PORTAL_SPAWN.invoker().onPossiblePortal(WorldFunctions.getWorldIfInstanceOfAndNotRemote(levelAccessor), bottomLeft, portalshape);
+		PortalShape portalShape = (PortalShape)(Object)this;
+		CollectiveBlockEvents.ON_NETHER_PORTAL_SPAWN.invoker().onPossiblePortal(WorldFunctions.getWorldIfInstanceOfAndNotRemote(levelAccessor), bottomLeft, portalShape);
 	}
 }
