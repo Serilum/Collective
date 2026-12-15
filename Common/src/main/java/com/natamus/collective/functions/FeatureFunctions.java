@@ -17,27 +17,27 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class FeatureFunctions {
-	public static boolean placeBonusChest(Level world, BlockPos blockposIn) {
-		ChunkPos chunkpos = new ChunkPos(blockposIn);
-		List<Integer> list = IntStream.rangeClosed(chunkpos.getMinBlockX(), chunkpos.getMaxBlockX()).boxed().collect(Collectors.toList());
-		Collections.shuffle(list, GlobalVariables.random);
-		List<Integer> list1 = IntStream.rangeClosed(chunkpos.getMinBlockZ(), chunkpos.getMaxBlockZ()).boxed().collect(Collectors.toList());
-		Collections.shuffle(list1, GlobalVariables.random);
-		BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos();
-		
-		for(Integer integer : list) {
-			for(Integer integer1 : list1) {
-				blockpos$mutable.set(integer, 0, integer1);
-				BlockPos blockpos = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockpos$mutable);
-				if (world.isEmptyBlock(blockpos) || world.getBlockState(blockpos).getCollisionShape(world, blockpos).isEmpty()) {
-					world.setBlock(blockpos, Blocks.CHEST.defaultBlockState(), 2);
-					RandomizableContainerBlockEntity.setLootTable(world, GlobalVariables.randomSource, blockpos, BuiltInLootTables.SPAWN_BONUS_CHEST);
-					BlockState blockstate = Blocks.TORCH.defaultBlockState();
-					
+	public static boolean placeBonusChest(Level level, BlockPos blockPos) {
+		ChunkPos chunkPos = new ChunkPos(blockPos);
+		List<Integer> shuffledXs = IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList());
+		Collections.shuffle(shuffledXs, GlobalVariables.random);
+		List<Integer> shuffledZs = IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList());
+		Collections.shuffle(shuffledZs, GlobalVariables.random);
+		BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+		for(Integer x : shuffledXs) {
+			for(Integer z : shuffledZs) {
+				mutableBlockPos.set(x, 0, z);
+				BlockPos heightMapPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos);
+				if (level.isEmptyBlock(heightMapPos) || level.getBlockState(heightMapPos).getCollisionShape(level, heightMapPos).isEmpty()) {
+					level.setBlock(heightMapPos, Blocks.CHEST.defaultBlockState(), 2);
+					RandomizableContainerBlockEntity.setLootTable(level, GlobalVariables.randomSource, heightMapPos, BuiltInLootTables.SPAWN_BONUS_CHEST);
+					BlockState blockState = Blocks.TORCH.defaultBlockState();
+
 					for(Direction direction : Direction.Plane.HORIZONTAL) {
-						BlockPos blockpos1 = blockpos.relative(direction);
-						if (blockstate.canSurvive(world, blockpos1)) {
-							world.setBlock(blockpos1, blockstate, 2);
+						BlockPos torchPos = heightMapPos.relative(direction);
+						if (blockState.canSurvive(level, torchPos)) {
+							level.setBlock(torchPos, blockState, 2);
 						}
 					}
 					

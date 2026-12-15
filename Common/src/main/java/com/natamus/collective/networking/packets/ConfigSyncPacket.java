@@ -10,11 +10,11 @@ public class ConfigSyncPacket {
 	public static final ResourceLocation CHANNEL = new ResourceLocation(CollectiveReference.MOD_ID, "config_sync");
 	private static final int maxServerValuesLength = 262144;
 
-	public final String modid;
+	public final String modId;
 	public final String serverValues;
 
-	public ConfigSyncPacket(String modid, String serverValues) {
-		this.modid = modid;
+	public ConfigSyncPacket(String modId, String serverValues) {
+		this.modId = modId;
 		this.serverValues = serverValues;
 	}
 
@@ -23,7 +23,7 @@ public class ConfigSyncPacket {
 	}
 
 	public void encode(FriendlyByteBuf buf) {
-		buf.writeUtf(modid);
+		buf.writeUtf(modId);
 		buf.writeUtf(serverValues, maxServerValuesLength);
 	}
 
@@ -32,6 +32,6 @@ public class ConfigSyncPacket {
 			return;
 		}
 
-		ConfigSyncClientHandler.apply(ctx.message().modid, ctx.message().serverValues);
+		ConfigSyncClientHandler.apply(ctx.message().modId, ctx.message().serverValues);
 	}
 }

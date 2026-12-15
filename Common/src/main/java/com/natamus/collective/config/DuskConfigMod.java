@@ -26,7 +26,7 @@ public class DuskConfigMod {
 	private static volatile int contentNamespacesRegistrySize = -1;
 
 	public final String name;
-	public final String modid;
+	public final String modId;
 	public final Path path;
 	public final List<DuskConfigEntry> entries = new ArrayList<>();
 	public final Set<String> entriesNewInFile = new HashSet<>();
@@ -34,10 +34,10 @@ public class DuskConfigMod {
 	public final boolean isDisabled;
 	public final boolean isListOnly;
 
-	public DuskConfigMod(String name, String modid, Class<?> configClass) {
+	public DuskConfigMod(String name, String modId, Class<?> configClass) {
 		this.name = name;
-		this.modid = modid;
-		this.path = DataFunctions.getConfigDirectoryPath().resolve(modid + ".json");
+		this.modId = modId;
+		this.path = DataFunctions.getConfigDirectoryPath().resolve(modId + ".json");
 		this.isDisabled = false;
 		this.isListOnly = false;
 
@@ -60,10 +60,10 @@ public class DuskConfigMod {
 		}
 	}
 
-	private DuskConfigMod(String name, String modid) {
+	private DuskConfigMod(String name, String modId) {
 		this.name = name;
-		this.modid = modid;
-		this.path = DataFunctions.getConfigDirectoryPath().resolve(modid + ".json");
+		this.modId = modId;
+		this.path = DataFunctions.getConfigDirectoryPath().resolve(modId + ".json");
 		this.isDisabled = true;
 		this.isListOnly = false;
 		this.enableEntry = createEnableEntry(name);
@@ -72,10 +72,10 @@ public class DuskConfigMod {
 		entries.add(enableEntry);
 	}
 
-	private DuskConfigMod(String name, String modid, boolean enabled) {
+	private DuskConfigMod(String name, String modId, boolean enabled) {
 		this.name = name;
-		this.modid = modid;
-		this.path = DataFunctions.getConfigDirectoryPath().resolve(modid + ".json");
+		this.modId = modId;
+		this.path = DataFunctions.getConfigDirectoryPath().resolve(modId + ".json");
 		this.isDisabled = false;
 		this.isListOnly = true;
 		this.enableEntry = createEnableEntry(name);
@@ -84,26 +84,26 @@ public class DuskConfigMod {
 		entries.add(enableEntry);
 	}
 
-	public static DuskConfigMod addListOnlyMod(String modid) {
-		DuskConfigMod configMod = configMods.get(modid);
+	public static DuskConfigMod addListOnlyMod(String modId) {
+		DuskConfigMod configMod = configMods.get(modId);
 		if (configMod != null) {
 			return configMod;
 		}
 
-		boolean enabled = !DuskConfigModToggles.isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), modid);
-		configMod = new DuskConfigMod(Services.MODLOADER.getModName(modid), modid, enabled);
-		configMods.put(modid, configMod);
+		boolean enabled = !DuskConfigModToggles.isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), modId);
+		configMod = new DuskConfigMod(Services.MODLOADER.getModName(modId), modId, enabled);
+		configMods.put(modId, configMod);
 		return configMod;
 	}
 
-	public static void addDisabledMod(String modid) {
-		String enableKey = ConfigFunctions.getModEnableKey(modid);
+	public static void addDisabledMod(String modId) {
+		String enableKey = ConfigFunctions.getModEnableKey(modId);
 		if (enableKey == null) {
 			return;
 		}
 
 		String name = enableKey.substring(enableKeyPrefix.length());
-		configMods.put(modid, new DuskConfigMod(name, modid));
+		configMods.put(modId, new DuskConfigMod(name, modId));
 	}
 
 	public DuskConfigEntry getEntry(String name) {
@@ -119,7 +119,7 @@ public class DuskConfigMod {
 		if (enableEntry == null || isDisabled || isListOnly) {
 			return entries;
 		}
-		if (!hasRegisteredContent(modid)) {
+		if (!hasRegisteredContent(modId)) {
 			return entries;
 		}
 
@@ -128,15 +128,16 @@ public class DuskConfigMod {
 		return activeEntries;
 	}
 
-	public static boolean isAlwaysEnabled(String modid) {
-		if (modid.equals(CollectiveReference.MOD_ID) || modid.equals("hideexperimentalwarning")) {
+	public static boolean isAlwaysEnabled(String modId) {
+		if (modId.equals(CollectiveReference.MOD_ID) || modId.equals("hideexperimentalwarning")) {
 			return true;
 		}
-		return ConfigFunctions.isBundleModId(modid);
+
+		return ConfigFunctions.isBundleModId(modId);
 	}
 
 	private boolean canBeDisabled() {
-		if (isAlwaysEnabled(modid)) {
+		if (isAlwaysEnabled(modId)) {
 			return false;
 		}
 
@@ -150,13 +151,14 @@ public class DuskConfigMod {
 	}
 
 	@SuppressWarnings("deprecation")
-	public static boolean hasRegisteredContent(String modid) {
+	public static boolean hasRegisteredContent(String modId) {
 		int contentRegistrySize = BuiltInRegistries.BLOCK.size() + BuiltInRegistries.ITEM.size() + BuiltInRegistries.ENTITY_TYPE.size() + BuiltInRegistries.SOUND_EVENT.size();
 		if (contentRegistrySize != contentNamespacesRegistrySize) {
 			contentNamespaces = getContentNamespaces();
 			contentNamespacesRegistrySize = contentRegistrySize;
 		}
-		return contentNamespaces.contains(modid);
+
+		return contentNamespaces.contains(modId);
 	}
 
 	@SuppressWarnings("deprecation")

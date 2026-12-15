@@ -12,9 +12,9 @@ import net.minecraft.world.level.Level;
 public class CollectiveSpawnEvents {
 	private CollectiveSpawnEvents() { }
 	 
-	public static final Event<Mob_Check_Spawn> MOB_CHECK_SPAWN = EventFactory.createArrayBacked(Mob_Check_Spawn.class, callbacks -> (entity, world, spawnerPos, spawnReason) -> {
+	public static final Event<Mob_Check_Spawn> MOB_CHECK_SPAWN = EventFactory.createArrayBacked(Mob_Check_Spawn.class, callbacks -> (entity, serverLevel, spawnerPos, spawnReason) -> {
 		for (Mob_Check_Spawn callback : callbacks) {
-			if (!callback.onMobCheckSpawn(entity, world, spawnerPos, spawnReason)) {
+			if (!callback.onMobCheckSpawn(entity, serverLevel, spawnerPos, spawnReason)) {
 				return false;
 			}
 		}
@@ -34,7 +34,7 @@ public class CollectiveSpawnEvents {
     
 	@FunctionalInterface
 	public interface Mob_Check_Spawn {
-		 boolean onMobCheckSpawn(Mob entity, ServerLevel world, BlockPos spawnerPos, MobSpawnType spawnReason);
+		 boolean onMobCheckSpawn(Mob entity, ServerLevel serverLevel, BlockPos spawnerPos, MobSpawnType spawnReason);
 	}
 
 	@FunctionalInterface

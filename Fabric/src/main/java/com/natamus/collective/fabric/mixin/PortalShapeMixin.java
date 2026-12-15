@@ -21,7 +21,7 @@ public class PortalShapeMixin {
 	
 	@Inject(method = "createPortalBlocks()V", at = @At(value= "HEAD"))
 	public void createPortalBlocks(CallbackInfo ci) {
-		PortalShape portalshape = (PortalShape)(Object)this;
-		CollectiveBlockEvents.ON_NETHER_PORTAL_SPAWN.invoker().onPossiblePortal(WorldFunctions.getWorldIfInstanceOfAndNotRemote(level), bottomLeft, portalshape);
+		PortalShape portalShape = (PortalShape)(Object)this;
+		CollectiveBlockEvents.ON_NETHER_PORTAL_SPAWN.invoker().onPossiblePortal(WorldFunctions.getWorldIfInstanceOfAndNotRemote(level), bottomLeft, portalShape);
 	}
 }

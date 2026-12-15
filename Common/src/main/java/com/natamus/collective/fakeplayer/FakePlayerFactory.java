@@ -13,13 +13,18 @@ public class FakePlayerFactory {
 	private static final Map<GameProfile, FakePlayer> fakePlayers = Maps.newHashMap();
 	private static WeakReference<FakePlayer> MINECRAFT_PLAYER = null;
 
-	public static FakePlayer getMinecraft(ServerLevel world) {
-		FakePlayer ret = MINECRAFT_PLAYER != null ? MINECRAFT_PLAYER.get() : null;
-		if (ret == null) {
-			ret = FakePlayerFactory.get(world,  MINECRAFT);
-			MINECRAFT_PLAYER = new WeakReference<>(ret);
+	public static FakePlayer getMinecraft(ServerLevel serverLevel) {
+		FakePlayer minecraftPlayer = null;
+		if (MINECRAFT_PLAYER != null) {
+			minecraftPlayer = MINECRAFT_PLAYER.get();
 		}
-		return ret;
+
+		if (minecraftPlayer == null) {
+			minecraftPlayer = FakePlayerFactory.get(serverLevel,  MINECRAFT);
+			MINECRAFT_PLAYER = new WeakReference<>(minecraftPlayer);
+		}
+
+		return minecraftPlayer;
 	}
 
 	public static FakePlayer get(ServerLevel serverLevel, GameProfile gameProfile) {
@@ -31,11 +36,11 @@ public class FakePlayerFactory {
 		return fakePlayers.get(gameProfile);
 	}
 
-	public static void unloadWorld(ServerLevel world) {
-		fakePlayers.entrySet().removeIf(entry -> entry.getValue().level() == world);
-		if (MINECRAFT_PLAYER != null && MINECRAFT_PLAYER.get() != null && MINECRAFT_PLAYER.get().level() == world) {
-			FakePlayer mc = MINECRAFT_PLAYER.get();
-			if (mc != null && mc.level() == world) {
+	public static void unloadWorld(ServerLevel serverLevel) {
+		fakePlayers.entrySet().removeIf(entry -> entry.getValue().level() == serverLevel);
+		if (MINECRAFT_PLAYER != null && MINECRAFT_PLAYER.get() != null && MINECRAFT_PLAYER.get().level() == serverLevel) {
+			FakePlayer minecraftPlayer = MINECRAFT_PLAYER.get();
+			if (minecraftPlayer != null && minecraftPlayer.level() == serverLevel) {
 				MINECRAFT_PLAYER = null;
 			}
 		}

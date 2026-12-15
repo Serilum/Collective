@@ -36,93 +36,94 @@ public class BlockFunctions {
 	}
 
 	// START: Checks whether specificblock equals tocheckblock
-	public static Boolean isSpecificBlock(Block specificblock, Block tocheckblock) {
-		if (specificblock == null || tocheckblock == null) {
+	public static Boolean isSpecificBlock(Block specificBlock, Block blockToCheck) {
+		if (specificBlock == null || blockToCheck == null) {
 			return false;
 		}
-		return specificblock.equals(tocheckblock);
+
+		return specificBlock.equals(blockToCheck);
 	}
-	public static Boolean isSpecificBlock(Block specificblock, ItemStack tocheckitemstack) {
-		if (tocheckitemstack == null) {
+	public static Boolean isSpecificBlock(Block specificBlock, ItemStack itemStackToCheck) {
+		if (itemStackToCheck == null) {
 			return false;
 		}
-		Item tocheckitem = tocheckitemstack.getItem();
-		if (tocheckitem == null) {
+		Item itemToCheck = itemStackToCheck.getItem();
+		if (itemToCheck == null) {
 			return false;
 		}
 		
-		Block tocheckblock = Block.byItem(tocheckitem);
-		return isSpecificBlock(specificblock, tocheckblock);
+		Block blockToCheck = Block.byItem(itemToCheck);
+		return isSpecificBlock(specificBlock, blockToCheck);
 	}
-	public static Boolean isSpecificBlock(Block specificblock, Level world, BlockPos pos) {
-		Block tocheckblock = world.getBlockState(pos).getBlock();
-		return isSpecificBlock(specificblock, tocheckblock);
+	public static Boolean isSpecificBlock(Block specificBlock, Level level, BlockPos pos) {
+		Block blockToCheck = level.getBlockState(pos).getBlock();
+		return isSpecificBlock(specificBlock, blockToCheck);
 	}
 	// END: Checks whether specificblock equals tocheckblock
 	
-	public static void dropBlock(Level world, BlockPos pos) {
-		BlockState blockstate = world.getBlockState(pos);
-		BlockEntity tileentity = world.getBlockEntity(pos);
-		
-		Block.dropResources(blockstate, world, pos, tileentity);
-		world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-	}
-	public static void dropBlock(Level world, BlockPos pos, @Nullable Entity entity, ItemStack itemStack) {
-		BlockState blockstate = world.getBlockState(pos);
-		BlockEntity tileentity = world.getBlockEntity(pos);
+	public static void dropBlock(Level level, BlockPos pos) {
+		BlockState blockState = level.getBlockState(pos);
+		BlockEntity blockEntity = level.getBlockEntity(pos);
 
-		Block.dropResources(blockstate, world, pos, tileentity, entity, itemStack);
-		world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+		Block.dropResources(blockState, level, pos, blockEntity);
+		level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+	}
+	public static void dropBlock(Level level, BlockPos pos, @Nullable Entity entity, ItemStack itemStack) {
+		BlockState blockState = level.getBlockState(pos);
+		BlockEntity blockEntity = level.getBlockEntity(pos);
+
+		Block.dropResources(blockState, level, pos, blockEntity, entity, itemStack);
+		level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
 	}
 	
 	// START: Check whether the block to check is one of the blocks in the array.
-	public static Boolean isOneOfBlocks(List<Block> blocks, Block tocheckblock) {
+	public static Boolean isOneOfBlocks(List<Block> blocks, Block blockToCheck) {
 		if (blocks.size() < 1) {
 			return false;
 		}
 		
-		for (Block specificblock : blocks) {
-			if (isSpecificBlock(specificblock, tocheckblock)) {
+		for (Block specificBlock : blocks) {
+			if (isSpecificBlock(specificBlock, blockToCheck)) {
 				return true;
 			}
 		}
 		
 		return false;
 	}
-	public static Boolean isOneOfBlocks(List<Block> blocks, ItemStack tocheckitemstack) {
-		if (tocheckitemstack == null) {
+	public static Boolean isOneOfBlocks(List<Block> blocks, ItemStack itemStackToCheck) {
+		if (itemStackToCheck == null) {
 			return false;
 		}
-		Item tocheckitem = tocheckitemstack.getItem();
-		if (tocheckitem == null) {
+		Item itemToCheck = itemStackToCheck.getItem();
+		if (itemToCheck == null) {
 			return false;
 		}
 		
-		Block tocheckblock = Block.byItem(tocheckitem);
-		return isOneOfBlocks(blocks, tocheckblock);
+		Block blockToCheck = Block.byItem(itemToCheck);
+		return isOneOfBlocks(blocks, blockToCheck);
 	}
-	public static Boolean isOneOfBlocks(List<Block> blocks, Level world, BlockPos pos) {
-		Block tocheckblock = world.getBlockState(pos).getBlock();
-		return isOneOfBlocks(blocks, tocheckblock);
+	public static Boolean isOneOfBlocks(List<Block> blocks, Level level, BlockPos pos) {
+		Block blockToCheck = level.getBlockState(pos).getBlock();
+		return isOneOfBlocks(blocks, blockToCheck);
 	}
 	// END: Check whether the block to check is one of the blocks in the array.
 	
 	// For bamboo
 	public static boolean isGrowBlock(Block block) {
-		return GlobalVariables.growblocks.contains(block);
+		return GlobalVariables.growBlocks.contains(block);
 	}
 	
 	public static boolean isStoneTypeBlock(Block block) {
-		return GlobalVariables.stoneblocks.contains(block);
+		return GlobalVariables.stoneBlocks.contains(block);
 	}
 	
-	public static Boolean isFilledPortalFrame(BlockState blockstate) {
-		Block block = blockstate.getBlock();
+	public static Boolean isFilledPortalFrame(BlockState blockState) {
+		Block block = blockState.getBlock();
 		if (!block.equals(Blocks.END_PORTAL_FRAME)) {
 			return false;
 		}
 		
-		return blockstate.getValue(EndPortalFrameBlock.HAS_EYE);
+		return blockState.getValue(EndPortalFrameBlock.HAS_EYE);
 	}
 
 	public static boolean canOpenByHand(BlockState blockState) {
@@ -143,21 +144,21 @@ public class BlockFunctions {
 	}
 	
 	public static String blockToReadableString(Block block, int amount) {
-		String blockstring;
-		String[] blockspl = block.getDescriptionId().replace("block.", "").split("\\.");
-		if (blockspl.length > 1) {
-			blockstring = blockspl[1];
+		String blockString;
+		String[] blockSplit = block.getDescriptionId().replace("block.", "").split("\\.");
+		if (blockSplit.length > 1) {
+			blockString = blockSplit[1];
 		}
 		else {
-			blockstring = blockspl[0];
+			blockString = blockSplit[0];
 		}
 		
-		blockstring = blockstring.replace("_", " ");
+		blockString = blockString.replace("_", " ");
 		if (amount > 1) {
-			blockstring = blockstring + "s";
+			blockString = blockString + "s";
 		}
 		
-		return blockstring;
+		return blockString;
 	}
 	public static String blockToReadableString(Block block) {
 		return blockToReadableString(block, 1);

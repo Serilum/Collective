@@ -35,13 +35,13 @@ public class FakePlayer extends ServerPlayer {
 		@Override public @NotNull BlockPos blockPosition(){ return BlockPos.ZERO; }
 		@Override public void displayClientMessage(@NotNull Component chatComponent, boolean actionBar){}
 		public void sendMessage(@NotNull Component component, @NotNull UUID senderUUID) {}
-		@Override public void awardStat(@NotNull Stat<?> par1StatBase, int par2){}
+		@Override public void awardStat(@NotNull Stat<?> stat, int amount){}
 		//@Override public void openGui(Object mod, int modGuiId, World world, int x, int y, int z){}
 		@Override public boolean isInvulnerableTo(@NotNull DamageSource source){ return true; }
 		@Override public boolean canHarmPlayer(@NotNull Player player){ return false; }
 		@Override public void die(@NotNull DamageSource source){ }
 		@Override public void tick(){ }
-		@Override public void updateOptions(@NotNull ServerboundClientInformationPacket pkt){ }
+		@Override public void updateOptions(@NotNull ServerboundClientInformationPacket packet){ }
 
 		@SuppressWarnings("unused")
 		private static class FakePlayerNetHandler extends ServerGamePacketListenerImpl {

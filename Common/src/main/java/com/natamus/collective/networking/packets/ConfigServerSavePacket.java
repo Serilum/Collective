@@ -12,13 +12,13 @@ public class ConfigServerSavePacket {
 	public static final ResourceLocation CHANNEL = new ResourceLocation(CollectiveReference.MOD_ID, "config_server_save");
 	public static final int partLength = 10000;
 
-	public final String modid;
+	public final String modId;
 	public final String changesPart;
 	public final boolean isFirstPart;
 	public final boolean isLastPart;
 
-	public ConfigServerSavePacket(String modid, String changesPart, boolean isFirstPart, boolean isLastPart) {
-		this.modid = modid;
+	public ConfigServerSavePacket(String modId, String changesPart, boolean isFirstPart, boolean isLastPart) {
+		this.modId = modId;
 		this.changesPart = changesPart;
 		this.isFirstPart = isFirstPart;
 		this.isLastPart = isLastPart;
@@ -29,7 +29,7 @@ public class ConfigServerSavePacket {
 	}
 
 	public void encode(FriendlyByteBuf buf) {
-		buf.writeUtf(modid);
+		buf.writeUtf(modId);
 		buf.writeUtf(changesPart, partLength);
 		buf.writeBoolean(isFirstPart);
 		buf.writeBoolean(isLastPart);
@@ -40,6 +40,6 @@ public class ConfigServerSavePacket {
 			return;
 		}
 
-		DuskConfigServerConfig.receiveChangesPart(player, ctx.message().modid, ctx.message().changesPart, ctx.message().isFirstPart, ctx.message().isLastPart);
+		DuskConfigServerConfig.receiveChangesPart(player, ctx.message().modId, ctx.message().changesPart, ctx.message().isFirstPart, ctx.message().isLastPart);
 	}
 }

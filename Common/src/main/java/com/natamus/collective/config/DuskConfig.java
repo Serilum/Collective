@@ -32,21 +32,21 @@ public abstract class DuskConfig {
 		boolean coordinates() default false;
 	}
 
-	public static void addOldSettingsMerger(String modid, Predicate<JsonObject> merger) {
-		DuskConfigMigration.addOldSettingsMerger(modid, merger);
+	public static void addOldSettingsMerger(String modId, Predicate<JsonObject> merger) {
+		DuskConfigMigration.addOldSettingsMerger(modId, merger);
 	}
 
-	public static void init(String name, String modid, Class<?> configClass) {
-		DuskConfigMigration.moveToSerilumConfigDirectory(modid);
+	public static void init(String name, String modId, Class<?> configClass) {
+		DuskConfigMigration.moveToSerilumConfigDirectory(modId);
 
-		DuskConfigMod configMod = new DuskConfigMod(name, modid, configClass);
-		DuskConfigMod.configMods.put(modid, configMod);
+		DuskConfigMod configMod = new DuskConfigMod(name, modId, configClass);
+		DuskConfigMod.configMods.put(modId, configMod);
 
 		DuskConfigFile.load(configMod);
 	}
 
-	public static boolean setInitialValue(String modid, String entryName, Object value) {
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+	public static boolean setInitialValue(String modId, String entryName, Object value) {
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 		if (configMod == null || !configMod.entriesNewInFile.contains(entryName)) {
 			return false;
 		}
@@ -62,19 +62,19 @@ public abstract class DuskConfig {
 		return true;
 	}
 
-	public static void write(String modid) {
-		DuskConfigMod configMod = DuskConfigMod.configMods.get(modid);
+	public static void write(String modId) {
+		DuskConfigMod configMod = DuskConfigMod.configMods.get(modId);
 		if (configMod == null) {
 			return;
 		}
 
 		DuskConfigFile.write(configMod);
-		ConfigCallback.CONFIG_CHANGED.invoker().onConfigChanged(modid);
+		ConfigCallback.CONFIG_CHANGED.invoker().onConfigChanged(modId);
 	}
 
 	public static class DuskConfigScreen {
-		public static Screen getScreen(Screen parent, String modid) {
-			return DuskConfigEditScreen.getScreen(parent, modid);
+		public static Screen getScreen(Screen parent, String modId) {
+			return DuskConfigEditScreen.getScreen(parent, modId);
 		}
 	}
 }

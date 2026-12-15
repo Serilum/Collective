@@ -195,7 +195,7 @@ public class HeadFunctions {
 		return skullOwnerCompoundTag;
 	}
 
-	public static boolean hasStandardHead(String mobname) {
-		return mobname.equals("creeper") || mobname.equals("zombie") || mobname.equals("skeleton");
+	public static boolean hasStandardHead(String mobName) {
+		return mobName.equals("creeper") || mobName.equals("zombie") || mobName.equals("skeleton");
 	}
 }

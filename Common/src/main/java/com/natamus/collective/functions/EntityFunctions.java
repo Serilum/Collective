@@ -33,10 +33,11 @@ public class EntityFunctions {
 		return entity instanceof AbstractHorse;
 	}
 
-	public static boolean isModdedVillager(String entitystring) {
-		String type = entitystring.split("\\[")[0];
-		for (String moddedvillager : GlobalVariables.moddedVillagers) {
-			if (type.equalsIgnoreCase(moddedvillager)) {
+	public static boolean isModdedVillager(String entityString) {
+		String type = entityString.split("\\[")[0];
+
+		for (String moddedVillager : GlobalVariables.moddedVillagers) {
+			if (type.equalsIgnoreCase(moddedVillager)) {
 				return true;
 			}
 		}
@@ -52,8 +53,8 @@ public class EntityFunctions {
 			return true;
 		}
 
-		String entitystring = getEntityString(entity);
-		return isModdedVillager(entitystring);
+		String entityString = getEntityString(entity);
+		return isModdedVillager(entityString);
 	}
 
 	public static boolean isMilkable(Entity entity) {
@@ -108,14 +109,14 @@ public class EntityFunctions {
 		}
 	}
 
-	public static void addPotionEffect(Entity entity, MobEffect effect, Integer ms) {
-		MobEffectInstance freeze = new MobEffectInstance(effect, ms/50);
-		LivingEntity le = (LivingEntity)entity;
-		le.addEffect(freeze);
+	public static void addPotionEffect(Entity entity, MobEffect effect, Integer milliseconds) {
+		MobEffectInstance effectInstance = new MobEffectInstance(effect, milliseconds/50);
+		LivingEntity livingEntity = (LivingEntity)entity;
+		livingEntity.addEffect(effectInstance);
 	}
 	public static void removePotionEffect(Entity entity, MobEffect effect) {
-		LivingEntity le = (LivingEntity)entity;
-		le.removeEffect(effect);
+		LivingEntity livingEntity = (LivingEntity)entity;
+		livingEntity.removeEffect(effect);
 	}
 
 	public static void chargeEntity(Entity entity) {
@@ -165,22 +166,22 @@ public class EntityFunctions {
 		return fishingHook.biting;
 	}
 
-	public static void transferItemsBetweenEntities(Entity from, Entity to, boolean ignoremainhand) {
+	public static void transferItemsBetweenEntities(Entity from, Entity to, boolean ignoreMainhand) {
 		if (!(from instanceof Mob)) {
 			return;
 		}
-		Mob mobfrom = (Mob)from;
+		Mob mobFrom = (Mob)from;
 
-		for(EquipmentSlot equipmentslottype : EquipmentSlot.values()) {
-			if (ignoremainhand) {
-				if (equipmentslottype.equals(EquipmentSlot.MAINHAND)) {
+		for(EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+			if (ignoreMainhand) {
+				if (equipmentSlot.equals(EquipmentSlot.MAINHAND)) {
 					continue;
 				}
 			}
 
-			ItemStack itemstack = mobfrom.getItemBySlot(equipmentslottype);
-			if (!itemstack.isEmpty()) {
-				to.setItemSlot(equipmentslottype, itemstack.copy());
+			ItemStack itemStack = mobFrom.getItemBySlot(equipmentSlot);
+			if (!itemStack.isEmpty()) {
+				to.setItemSlot(equipmentSlot, itemStack.copy());
 			}
 		}
 	}
@@ -205,15 +206,15 @@ public class EntityFunctions {
 		}
 	}
 
-	public static Boolean doesEntitySurviveThisDamage(Player player, int halfheartdamage) {
-		return doesEntitySurviveThisDamage((LivingEntity)player, halfheartdamage);
+	public static Boolean doesEntitySurviveThisDamage(Player player, int halfHeartDamage) {
+		return doesEntitySurviveThisDamage((LivingEntity)player, halfHeartDamage);
 	}
-	public static Boolean doesEntitySurviveThisDamage(LivingEntity entity, int halfheartdamage) {
+	public static Boolean doesEntitySurviveThisDamage(LivingEntity entity, int halfHeartDamage) {
 		Level level = entity.level();
-		float newhealth = entity.getHealth() - (float)halfheartdamage;
-		if (newhealth > 0f) {
+		float newHealth = entity.getHealth() - (float)halfHeartDamage;
+		if (newHealth > 0f) {
 			entity.hurt(level.damageSources().magic(), 0.1F);
-			entity.setHealth(newhealth);
+			entity.setHealth(newHealth);
 		}
 		else {
 			entity.hurt(level.damageSources().magic(), Float.MAX_VALUE);

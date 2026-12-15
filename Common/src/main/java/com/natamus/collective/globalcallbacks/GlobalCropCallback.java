@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class GlobalCropCallback {
 	private GlobalCropCallback() { }
 
-	public static final Event<On_Bone_Meal_Apply> ON_BONE_MEAL_APPLY = EventFactory.createArrayBacked(On_Bone_Meal_Apply.class, callbacks -> (player, world, pos, state, stack) -> {
+	public static final Event<On_Bone_Meal_Apply> ON_BONE_MEAL_APPLY = EventFactory.createArrayBacked(On_Bone_Meal_Apply.class, callbacks -> (player, level, pos, state, stack) -> {
 		for (On_Bone_Meal_Apply callback : callbacks) {
-			if (!callback.onBoneMealApply(player, world, pos, state, stack)) {
+			if (!callback.onBoneMealApply(player, level, pos, state, stack)) {
 				return false;
 			}
 		}
@@ -21,9 +21,9 @@ public class GlobalCropCallback {
 		return true;
 	});
 
-	public static final Event<On_General_Bone_Meal_Apply> ON_GENERAL_BONE_MEAL_APPLY = EventFactory.createArrayBacked(On_General_Bone_Meal_Apply.class, callbacks -> (world, pos, state, stack) -> {
+	public static final Event<On_General_Bone_Meal_Apply> ON_GENERAL_BONE_MEAL_APPLY = EventFactory.createArrayBacked(On_General_Bone_Meal_Apply.class, callbacks -> (level, pos, state, stack) -> {
 		for (On_General_Bone_Meal_Apply callback : callbacks) {
-			if (!callback.onGeneralBoneMealApply(world, pos, state, stack)) {
+			if (!callback.onGeneralBoneMealApply(level, pos, state, stack)) {
 				return false;
 			}
 		}
@@ -31,9 +31,9 @@ public class GlobalCropCallback {
 		return true;
 	});
 
-	public static final Event<On_Bone_Meal_Grow> ON_BONE_MEAL_GROW = EventFactory.createArrayBacked(On_Bone_Meal_Grow.class, callbacks -> (world, pos, state, stack) -> {
+	public static final Event<On_Bone_Meal_Grow> ON_BONE_MEAL_GROW = EventFactory.createArrayBacked(On_Bone_Meal_Grow.class, callbacks -> (level, pos, state, stack) -> {
 		for (On_Bone_Meal_Grow callback : callbacks) {
-			if (callback.onBoneMealGrow(world, pos, state, stack)) {
+			if (callback.onBoneMealGrow(level, pos, state, stack)) {
 				return true;
 			}
 		}
@@ -43,16 +43,16 @@ public class GlobalCropCallback {
 
 	@FunctionalInterface
 	public interface On_Bone_Meal_Apply {
-		 boolean onBoneMealApply(Player player, Level world, BlockPos pos, BlockState state, ItemStack stack);
+		 boolean onBoneMealApply(Player player, Level level, BlockPos pos, BlockState state, ItemStack stack);
 	}
 
 	@FunctionalInterface
 	public interface On_General_Bone_Meal_Apply {
-		 boolean onGeneralBoneMealApply(Level world, BlockPos pos, BlockState state, ItemStack stack);
+		 boolean onGeneralBoneMealApply(Level level, BlockPos pos, BlockState state, ItemStack stack);
 	}
 
 	@FunctionalInterface
 	public interface On_Bone_Meal_Grow {
-		 boolean onBoneMealGrow(Level world, BlockPos pos, BlockState state, ItemStack stack);
+		 boolean onBoneMealGrow(Level level, BlockPos pos, BlockState state, ItemStack stack);
 	}
 }

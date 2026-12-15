@@ -9,14 +9,14 @@ import net.minecraft.world.level.Level;
 public class CollectiveExplosionEvents {
 	private CollectiveExplosionEvents() { }
 	 
-	public static final Event<Explosion_Detonate> EXPLOSION_DETONATE = EventFactory.createArrayBacked(Explosion_Detonate.class, callbacks -> (world, sourceEntity, explosion) -> {
+	public static final Event<Explosion_Detonate> EXPLOSION_DETONATE = EventFactory.createArrayBacked(Explosion_Detonate.class, callbacks -> (level, sourceEntity, explosion) -> {
 		for (Explosion_Detonate callback : callbacks) {
-			callback.onDetonate(world, sourceEntity, explosion);
+			callback.onDetonate(level, sourceEntity, explosion);
 		}
 	});
-    
+
 	@FunctionalInterface
 	public interface Explosion_Detonate {
-		 void onDetonate(Level world, Entity sourceEntity, Explosion explosion);
+		 void onDetonate(Level level, Entity sourceEntity, Explosion explosion);
 	}
 }

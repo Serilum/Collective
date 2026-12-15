@@ -28,13 +28,13 @@ public abstract class CreateWorldScreenMixin {
 	protected abstract void createNewWorld(PrimaryLevelData.SpecialWorldProperty specialWorldProperty, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, Lifecycle worldGenSettingsLifecycle);
 
 	@Inject(method = "onCreate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/worldselection/WorldOpenFlows;confirmWorldCreation(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/worldselection/CreateWorldScreen;Lcom/mojang/serialization/Lifecycle;Ljava/lang/Runnable;Z)V"), locals = LocalCapture.CAPTURE_FAILSOFT, cancellable = true)
-	private void onCreate(CallbackInfo ci, WorldCreationContext worldCreationContext, WorldDimensions.Complete complete, LayeredRegistryAccess layeredRegistryAccess, Lifecycle lifecycle, Lifecycle lifecycle2, Lifecycle lifecycle3, boolean bl) {
+	private void onCreate(CallbackInfo ci, WorldCreationContext worldCreationContext, WorldDimensions.Complete complete, LayeredRegistryAccess layeredRegistryAccess, Lifecycle lifecycleFromFeatures, Lifecycle lifecycleFromRegistries, Lifecycle lifecycle, boolean skipWarning) {
 		if (this.recreated) {
 			return;
 		}
 
 		if (Services.MODLOADER.isDevelopmentEnvironment() || Services.MODLOADER.isModLoaded("hideexperimentalwarning")) {
-			this.createNewWorld(complete.specialWorldProperty(), layeredRegistryAccess, lifecycle3);
+			this.createNewWorld(complete.specialWorldProperty(), layeredRegistryAccess, lifecycle);
 			ci.cancel();
 		}
 	}

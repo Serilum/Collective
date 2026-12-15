@@ -73,7 +73,7 @@ public class CollectiveFabric implements ModInitializer {
 			return CollectiveEvents.onEntityBlockPlace(level, blockPos, blockState, livingEntity, itemStack);
 		});
 
-		CollectivePlayerEvents.PLAYER_LOGGED_IN.register((world, player) -> {
+		CollectivePlayerEvents.PLAYER_LOGGED_IN.register((level, player) -> {
 			if (player instanceof ServerPlayer serverPlayer) {
 				ServerTranslationPack.onPlayerJoin(serverPlayer);
 			}
