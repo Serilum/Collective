@@ -53,12 +53,12 @@ public class CropFunctions {
 
 		Block block = blockState.getBlock();
 
-		if (block instanceof BonemealableBlock igrowable) {
-			while (igrowable.isValidBonemealTarget(level, blockPos, blockState)) {
-				if (!igrowable.isBonemealSuccess(level, level.getRandom(), blockPos, blockState)) {
+		if (block instanceof BonemealableBlock bonemealableBlock) {
+			while (bonemealableBlock.isValidBonemealTarget(level, blockPos, blockState)) {
+				if (!bonemealableBlock.isBonemealSuccess(level, level.getRandom(), blockPos, blockState)) {
 					break;
 				}
-				igrowable.performBonemeal((ServerLevel)level, level.getRandom(), blockPos, blockState);
+				bonemealableBlock.performBonemeal((ServerLevel)level, level.getRandom(), blockPos, blockState);
 				blockState = level.getBlockState(blockPos);
 				itemStack.shrink(1);
 				if (itemStack.getCount() == 0) {
@@ -67,13 +67,13 @@ public class CropFunctions {
 			}
 		}
 		else {
-			for (Property.Value<?> pv : blockState.getValues().toList()) {
-				Property<?> property = pv.property();
-				if (property instanceof IntegerProperty prop) {
-					String name = prop.getName();
+			for (Property.Value<?> propertyValue : blockState.getValues().toList()) {
+				Property<?> property = propertyValue.property();
+				if (property instanceof IntegerProperty integerProperty) {
+					String name = integerProperty.getName();
 					if (name.equals("age")) {
-						int value = blockState.getValue(prop);
-						int max = Collections.max(prop.getPossibleValues());
+						int value = blockState.getValue(integerProperty);
+						int max = Collections.max(integerProperty.getPossibleValues());
 						if (value == max) {
 							return false;
 						}

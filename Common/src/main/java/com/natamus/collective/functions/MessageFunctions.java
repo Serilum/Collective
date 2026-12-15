@@ -27,56 +27,56 @@ public class MessageFunctions {
 		sendMessage(player, message, false);
 	}
 
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour) {
-		sendMessage(source, m, colour, false);
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour) {
+		sendMessage(source, message, colour, false);
 	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour) {
-		sendMessage(player, m, colour, false);
-	}
-
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, boolean emptyline) {
-		sendMessage(source, m, colour, emptyline, "");
-	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour, boolean emptyline) {
-		sendMessage(player, m, colour, emptyline, "");
+	public static void sendMessage(Player player, String message, ChatFormatting colour) {
+		sendMessage(player, message, colour, false);
 	}
 
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, String url) {
-		sendMessage(source, m, colour, false, url);
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, boolean emptyLine) {
+		sendMessage(source, message, colour, emptyLine, "");
 	}
-	public static void sendMessage(Player player, String m, ChatFormatting colour, String url) {
-		sendMessage(player, m, colour, false, url);
+	public static void sendMessage(Player player, String message, ChatFormatting colour, boolean emptyLine) {
+		sendMessage(player, message, colour, emptyLine, "");
 	}
 
-	public static void sendMessage(CommandSourceStack source, String m, ChatFormatting colour, boolean emptyline, String url) {
-		if (m.isEmpty()) {
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, String url) {
+		sendMessage(source, message, colour, false, url);
+	}
+	public static void sendMessage(Player player, String message, ChatFormatting colour, String url) {
+		sendMessage(player, message, colour, false, url);
+	}
+
+	public static void sendMessage(CommandSourceStack source, String message, ChatFormatting colour, boolean emptyLine, String url) {
+		if (message.isEmpty()) {
 			return;
 		}
 
-		sendMessage(source, buildMessage(m, colour, url), emptyline);
+		sendMessage(source, buildMessage(message, colour, url), emptyLine);
 	}
-	public static void sendMessage(CommandSourceStack source, MutableComponent message, boolean emptyline) {
-		if (emptyline) {
+	public static void sendMessage(CommandSourceStack source, MutableComponent message, boolean emptyLine) {
+		if (emptyLine) {
 			source.sendSuccess(() -> Component.literal(""), false);
 		}
 
 		source.sendSuccess(() -> message, false);
 	}
 
-	public static void sendMessage(Player player, String m, ChatFormatting colour, boolean emptyline, String url) {
-		if (m.isEmpty()) {
+	public static void sendMessage(Player player, String message, ChatFormatting colour, boolean emptyLine, String url) {
+		if (message.isEmpty()) {
 			return;
 		}
 
-		sendMessage(player, buildMessage(m, colour, url), emptyline);
+		sendMessage(player, buildMessage(message, colour, url), emptyLine);
 	}
-	public static void sendMessage(Player player, MutableComponent message, boolean emptyline) {
+	public static void sendMessage(Player player, MutableComponent message, boolean emptyLine) {
 		if (player.level().isClientSide()) {
 			return;
 		}
 
 		ServerPlayer serverPlayer = (ServerPlayer)player;
-		if (emptyline) {
+		if (emptyLine) {
 			serverPlayer.sendSystemMessage(Component.literal(""));
 		}
 
@@ -173,22 +173,23 @@ public class MessageFunctions {
 		return message;
 	}
 
-	private static MutableComponent buildMessage(String m, ChatFormatting colour, String url) {
+	private static MutableComponent buildMessage(String message, ChatFormatting colour, String url) {
 		if (!url.isEmpty()) {
-			return withColour(withLink(Component.literal(m), url), colour);
+			return withColour(withLink(Component.literal(message), url), colour);
 		}
-		if (!m.contains("http") && !m.contains("www.")) {
-			return withColour(Component.literal(m), colour);
+		if (!message.contains("http") && !message.contains("www.")) {
+			return withColour(Component.literal(message), colour);
 		}
-		return withColour(withClickableLinks(m), colour);
+
+		return withColour(withClickableLinks(message), colour);
 	}
 
-	private static MutableComponent withClickableLinks(String m) {
+	private static MutableComponent withClickableLinks(String text) {
 		MutableComponent message = Component.literal("");
 		StringBuilder plainText = new StringBuilder();
 		String wordSeparator = "";
 
-		for (String word : m.split(" ", -1)) {
+		for (String word : text.split(" ", -1)) {
 			plainText.append(wordSeparator);
 			wordSeparator = " ";
 
@@ -233,15 +234,15 @@ public class MessageFunctions {
 		return component;
 	}
 
-	public static void broadcastMessage(Level world, String m, ChatFormatting colour) {
-		if (m.isEmpty()) {
+	public static void broadcastMessage(Level level, String message, ChatFormatting colour) {
+		if (message.isEmpty()) {
 			return;
 		}
 
-		broadcastMessage(world, withColour(Component.literal(m), colour));
+		broadcastMessage(level, withColour(Component.literal(message), colour));
 	}
-	public static void broadcastMessage(Level world, MutableComponent message) {
-		MinecraftServer server = world.getServer();
+	public static void broadcastMessage(Level level, MutableComponent message) {
+		MinecraftServer server = level.getServer();
 		if (server == null) {
 			return;
 		}
@@ -251,8 +252,8 @@ public class MessageFunctions {
 		}
 	}
 
-	public static void broadcastTranslatableMessage(Level world, String key, ChatFormatting colour, Object... args) {
-		MinecraftServer server = world.getServer();
+	public static void broadcastTranslatableMessage(Level level, String key, ChatFormatting colour, Object... args) {
+		MinecraftServer server = level.getServer();
 		if (server == null) {
 			return;
 		}
@@ -262,19 +263,19 @@ public class MessageFunctions {
 		}
 	}
 
-	public static void sendMessageToPlayersAround(Level world, BlockPos p, int radius, String message, ChatFormatting colour) {
+	public static void sendMessageToPlayersAround(Level level, BlockPos pos, int radius, String message, ChatFormatting colour) {
 		if (message.isEmpty()) {
 			return;
 		}
 
-		for (Entity around : world.getEntities(null, new AABB(p.getX() - radius, p.getY() - radius, p.getZ() - radius, p.getX() + radius, p.getY() + radius, p.getZ() + radius))) {
+		for (Entity around : level.getEntities(null, new AABB(pos.getX() - radius, pos.getY() - radius, pos.getZ() - radius, pos.getX() + radius, pos.getY() + radius, pos.getZ() + radius))) {
 			if (around instanceof Player) {
 				sendMessage((Player) around, message, colour);
 			}
 		}
 	}
-	public static void sendMessageToPlayersAround(Level world, BlockPos p, int radius, MutableComponent message) {
-		for (Entity around : world.getEntities(null, new AABB(p.getX() - radius, p.getY() - radius, p.getZ() - radius, p.getX() + radius, p.getY() + radius, p.getZ() + radius))) {
+	public static void sendMessageToPlayersAround(Level level, BlockPos pos, int radius, MutableComponent message) {
+		for (Entity around : level.getEntities(null, new AABB(pos.getX() - radius, pos.getY() - radius, pos.getZ() - radius, pos.getX() + radius, pos.getY() + radius, pos.getZ() + radius))) {
 			if (around instanceof Player) {
 				sendMessage((Player) around, message);
 			}

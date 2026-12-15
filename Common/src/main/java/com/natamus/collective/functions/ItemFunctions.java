@@ -55,9 +55,9 @@ public class ItemFunctions {
 		GlobalVariables.entityDropStacks = new HashMap<>();
 		GlobalVariables.entityPlayerKillDropStacks = new HashMap<>();
 
-		FakePlayer fakeplayer = getLootingFakePlayer((ServerLevel)level);
+		FakePlayer fakePlayer = getLootingFakePlayer((ServerLevel)level);
 		for (EntityType<?> type : getEntityTypes(level)) {
-			generateEntityTypeDrops((ServerLevel)level, fakeplayer, type);
+			generateEntityTypeDrops((ServerLevel)level, fakePlayer, type);
 		}
 	}
 
@@ -100,60 +100,60 @@ public class ItemFunctions {
 	}
 
 	private static FakePlayer getLootingFakePlayer(ServerLevel serverLevel) {
-		FakePlayer fakeplayer = FakePlayerFactory.getMinecraft(serverLevel);
+		FakePlayer fakePlayer = FakePlayerFactory.getMinecraft(serverLevel);
 
-		ItemStack lootingsword = new ItemStack(Items.DIAMOND_SWORD, 1);
-		lootingsword.enchant(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 10);
-		fakeplayer.setItemSlot(EquipmentSlot.MAINHAND, lootingsword);
-		return fakeplayer;
+		ItemStack lootingSword = new ItemStack(Items.DIAMOND_SWORD, 1);
+		lootingSword.enchant(serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 10);
+		fakePlayer.setItemSlot(EquipmentSlot.MAINHAND, lootingSword);
+		return fakePlayer;
 	}
 
-	private static void generateEntityTypeDrops(ServerLevel level, FakePlayer fakeplayer, EntityType<?> type) {
+	private static void generateEntityTypeDrops(ServerLevel level, FakePlayer fakePlayer, EntityType<?> type) {
 		try {
 			Entity entity = type.create(level, EntitySpawnReason.COMMAND);
-			if (!(entity instanceof LivingEntity le)) {
+			if (!(entity instanceof LivingEntity livingEntity)) {
 				return;
 			}
 
-			Optional<ResourceKey<LootTable>> optionalLootTableResourceKey = le.getType().getDefaultLootTable();
+			Optional<ResourceKey<LootTable>> optionalLootTableResourceKey = livingEntity.getType().getDefaultLootTable();
 			if (optionalLootTableResourceKey.isEmpty()) {
 				return;
 			}
 
-			ResourceKey<LootTable> lootlocation = optionalLootTableResourceKey.get();
+			ResourceKey<LootTable> lootLocation = optionalLootTableResourceKey.get();
 			Vec3 vec = new Vec3(0, 0, 0);
 
-			LootTable loottable = level.getServer().reloadableRegistries().getLootTable(lootlocation);
+			LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(lootLocation);
 			LootParams lootParams = new LootParams.Builder(level)
 					.withParameter(LootContextParams.THIS_ENTITY, entity)
 					.withParameter(LootContextParams.ORIGIN, vec)
-					.withParameter(LootContextParams.ATTACKING_ENTITY, fakeplayer)
-					.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(fakeplayer))
+					.withParameter(LootContextParams.ATTACKING_ENTITY, fakePlayer)
+					.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(fakePlayer))
 					.create(LootContextParamSets.ENTITY);
 
 			LootParams playerKillLootParams = new LootParams.Builder(level)
 					.withParameter(LootContextParams.THIS_ENTITY, entity)
 					.withParameter(LootContextParams.ORIGIN, vec)
-					.withParameter(LootContextParams.ATTACKING_ENTITY, fakeplayer)
-					.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, fakeplayer)
-					.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(fakeplayer))
+					.withParameter(LootContextParams.ATTACKING_ENTITY, fakePlayer)
+					.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, fakePlayer)
+					.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(fakePlayer))
 					.create(LootContextParamSets.ENTITY);
 
-			List<ItemStack> dropStacks = getAllLootTableDropStacks(loottable, lootParams);
+			List<ItemStack> dropStacks = getAllLootTableDropStacks(lootTable, lootParams);
 
-			List<Item> alldrops = new ArrayList<>();
+			List<Item> allDrops = new ArrayList<>();
 			for (ItemStack dropStack : dropStacks) {
-				alldrops.add(dropStack.getItem());
+				allDrops.add(dropStack.getItem());
 			}
 
 			List<ItemStack> playerKillDropStacks = new ArrayList<>();
-			for (ItemStack playerKillDropStack : getAllLootTableDropStacks(loottable, playerKillLootParams)) {
-				if (!alldrops.contains(playerKillDropStack.getItem())) {
+			for (ItemStack playerKillDropStack : getAllLootTableDropStacks(lootTable, playerKillLootParams)) {
+				if (!allDrops.contains(playerKillDropStack.getItem())) {
 					playerKillDropStacks.add(playerKillDropStack);
 				}
 			}
 
-			GlobalVariables.entitydrops.put(type, alldrops);
+			GlobalVariables.entitydrops.put(type, allDrops);
 			GlobalVariables.entityDropStacks.put(type, dropStacks);
 			GlobalVariables.entityPlayerKillDropStacks.put(type, playerKillDropStacks);
 		}
@@ -166,11 +166,11 @@ public class ItemFunctions {
 		int rollsWithoutNewDrops = 0;
 		for (int roll = 0; roll < 2000 && rollsWithoutNewDrops < 200; roll++) {
 			rollsWithoutNewDrops += 1;
-			for (ItemStack newdrop : lootTable.getRandomItems(lootParams)) {
-				Item newitem = newdrop.getItem();
-				if (!dropItems.contains(newitem) && !newitem.equals(Items.AIR)) {
-					dropItems.add(newitem);
-					dropStacks.add(newdrop.copyWithCount(1));
+			for (ItemStack newDrop : lootTable.getRandomItems(lootParams)) {
+				Item newItem = newDrop.getItem();
+				if (!dropItems.contains(newItem) && !newItem.equals(Items.AIR)) {
+					dropItems.add(newItem);
+					dropStacks.add(newDrop.copyWithCount(1));
 					rollsWithoutNewDrops = 0;
 				}
 			}
@@ -182,16 +182,16 @@ public class ItemFunctions {
 		used.shrink(1);
 		
 		if (used.isEmpty()) {
-			Item giveitem = give.getItem();
-			int maxstacksize = give.getMaxStackSize();
+			Item giveItem = give.getItem();
+			int maxStackSize = give.getMaxStackSize();
 			List<ItemStack> inventory = player.getInventory().getNonEquipmentItems();
-			
+
 			boolean increased = false;
 			for (ItemStack slot : inventory) {
-				if (slot.getItem().equals(giveitem)) {
-					int slotcount = slot.getCount();
-					if (slotcount < maxstacksize) {
-						slot.setCount(slotcount + 1);
+				if (slot.getItem().equals(giveItem)) {
+					int slotCount = slot.getCount();
+					if (slotCount < maxStackSize) {
+						slot.setCount(slotCount + 1);
 						increased = true;
 						break;
 					}
@@ -234,30 +234,30 @@ public class ItemFunctions {
 	}
 	
 	public static boolean isStoneTypeItem(Item item) {
-		return GlobalVariables.stoneblockitems.contains(item);
+		return GlobalVariables.stoneBlockItems.contains(item);
 	}
 	
 	public static String itemToReadableString(Item item, int amount) {
-		String itemstring;
-		String translationkey = item.getDescriptionId();
-		if (translationkey.contains("block.")) {
+		String itemString;
+		String translationKey = item.getDescriptionId();
+		if (translationKey.contains("block.")) {
 			return BlockFunctions.blockToReadableString(Block.byItem(item), amount);
 		}
-		
-		String[] itemspl = translationkey.replace("item.", "").split("\\.");
-		if (itemspl.length > 1) {
-			itemstring = itemspl[1];
+
+		String[] itemSplit = translationKey.replace("item.", "").split("\\.");
+		if (itemSplit.length > 1) {
+			itemString = itemSplit[1];
 		}
 		else {
-			itemstring = itemspl[0];
+			itemString = itemSplit[0];
 		}
-		
-		itemstring = itemstring.replace("_", " ");
+
+		itemString = itemString.replace("_", " ");
 		if (amount > 1) {
-			itemstring = itemstring + "s";
+			itemString = itemString + "s";
 		}
-		
-		return itemstring;
+
+		return itemString;
 	}
 	public static String itemToReadableString(Item item) {
 		return itemToReadableString(item, 1);
@@ -273,12 +273,12 @@ public class ItemFunctions {
 	public static String getNBTStringFromItemStack(Level level, ItemStack itemStack, boolean shouldSanitize) {
 		Tag nbt = (Tag)ItemStack.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), itemStack).getOrThrow();
 
-		String nbtstring = nbt.toString();
+		String nbtString = nbt.toString();
 		if (shouldSanitize) {
-			nbtstring = nbtstring.replace(" : ", ": ");
+			nbtString = nbtString.replace(" : ", ": ");
 		}
 
-		return nbtstring;
+		return nbtString;
 	}
 
 	public static ItemStack getItemStackFromCompoundTag(Level level, CompoundTag compoundTag) {

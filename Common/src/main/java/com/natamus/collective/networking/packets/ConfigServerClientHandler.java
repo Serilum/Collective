@@ -34,7 +34,7 @@ public class ConfigServerClientHandler {
 		return Dispatcher.isRegisteredOnServer(ConfigServerRequestPacket.class);
 	}
 
-	public static void requestServerConfig(Screen parent, String modid) {
+	public static void requestServerConfig(Screen parent, String modId) {
 		Screen currentScreen = Minecraft.getInstance().screen;
 		if (isWaitingOn(currentScreen)) {
 			return;
@@ -42,17 +42,17 @@ public class ConfigServerClientHandler {
 
 		waitingScreen = currentScreen;
 		parentScreen = parent;
-		requestedModid = modid;
+		requestedModid = modId;
 		receivedServerConfig.setLength(0);
-		Dispatcher.sendToServer(new ConfigServerRequestPacket(modid));
+		Dispatcher.sendToServer(new ConfigServerRequestPacket(modId));
 	}
 
 	private static boolean isWaitingOn(Screen screen) {
 		return waitingScreen != null && waitingScreen == screen;
 	}
 
-	public static void receiveServerConfigPart(String modid, String serverConfigPart, boolean isLastPart) {
-		if (!modid.equals(requestedModid)) {
+	public static void receiveServerConfigPart(String modId, String serverConfigPart, boolean isLastPart) {
+		if (!modId.equals(requestedModid)) {
 			return;
 		}
 
@@ -64,10 +64,10 @@ public class ConfigServerClientHandler {
 		String serverConfigText = receivedServerConfig.toString();
 		receivedServerConfig.setLength(0);
 		requestedModid = "";
-		openServerConfig(modid, serverConfigText);
+		openServerConfig(modId, serverConfigText);
 	}
 
-	private static void openServerConfig(String modid, String serverConfigText) {
+	private static void openServerConfig(String modId, String serverConfigText) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!isWaitingOn(mc.screen) || mc.player == null) {
 			return;
@@ -85,7 +85,7 @@ public class ConfigServerClientHandler {
 			return;
 		}
 
-		DuskConfigMod configMod = DuskConfigEditScreen.prepareConfigMod(modid);
+		DuskConfigMod configMod = DuskConfigEditScreen.prepareConfigMod(modId);
 		if (serverConfig.has("denied")) {
 			MessageFunctions.sendClientTranslatableMessage(mc.player, "collective.collective.message.serverconfigdenied", ChatFormatting.RED);
 			mc.setScreen(new DuskConfigEditScreen(parent, configMod));
@@ -113,7 +113,7 @@ public class ConfigServerClientHandler {
 		}
 	}
 
-	public static void sendChanges(String modid, JsonObject changedSettings, JsonObject changedFiles) {
+	public static void sendChanges(String modId, JsonObject changedSettings, JsonObject changedFiles) {
 		JsonObject changes = new JsonObject();
 		changes.add("settings", changedSettings);
 		changes.add("files", changedFiles);
@@ -122,7 +122,7 @@ public class ConfigServerClientHandler {
 		for (int i = 0; i < parts.size(); i++) {
 			boolean isFirstPart = i == 0;
 			boolean isLastPart = i == parts.size() - 1;
-			Dispatcher.sendToServer(new ConfigServerSavePacket(modid, parts.get(i), isFirstPart, isLastPart));
+			Dispatcher.sendToServer(new ConfigServerSavePacket(modId, parts.get(i), isFirstPart, isLastPart));
 		}
 	}
 }

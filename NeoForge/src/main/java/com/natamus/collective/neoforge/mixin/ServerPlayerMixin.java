@@ -1,6 +1,6 @@
 package com.natamus.collective.neoforge.mixin;
 
-import com.natamus.collective.data.IEntityDataHolder;
+import com.natamus.collective.data.EntityDataHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ServerPlayerMixin {
 	@Inject(method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V", at = @At(value = "TAIL"))
 	public void ServerPlayer_restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
-		CompoundTag stored = ((IEntityDataHolder)oldPlayer).collective_getStored();
-		((IEntityDataHolder)this).collective_setStored(stored);
+		CompoundTag stored = ((EntityDataHolder)oldPlayer).collective$getStored();
+		((EntityDataHolder)this).collective$setStored(stored);
 	}
 }

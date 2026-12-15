@@ -21,7 +21,7 @@ public class DuskConfigFile {
 
 	public static void load(DuskConfigMod configMod) {
 		if (configMod.isListOnly) {
-			configMod.enableEntry.setValue(!DuskConfigModToggles.isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), configMod.modid));
+			configMod.enableEntry.setValue(!DuskConfigModToggles.isDisabledInList(DataFunctions.getGameConfigDirectoryPath(), configMod.modId));
 			return;
 		}
 		if (configMod.isDisabled) {
@@ -47,7 +47,7 @@ public class DuskConfigFile {
 		catch (Exception ex) {
 			resetValues(configMod);
 
-			Path unreadablePath = configMod.path.resolveSibling(configMod.modid + ".json.unreadable");
+			Path unreadablePath = configMod.path.resolveSibling(configMod.modId + ".json.unreadable");
 			try {
 				Files.move(configMod.path, unreadablePath, StandardCopyOption.REPLACE_EXISTING);
 			}

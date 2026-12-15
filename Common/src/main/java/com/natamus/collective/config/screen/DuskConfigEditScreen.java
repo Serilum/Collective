@@ -70,7 +70,7 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 			useServerConfig(serverConfig);
 		}
 		else {
-			for (DuskConfigCustomFile customFile : DuskConfigCustomFile.getCustomFiles(configMod.modid)) {
+			for (DuskConfigCustomFile customFile : DuskConfigCustomFile.getCustomFiles(configMod.modId)) {
 				fileEntries.add(new DuskConfigCustomFileEntry(customFile));
 			}
 		}
@@ -95,7 +95,7 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 
 		JsonObject serverFiles = serverConfig.getAsJsonObject("files");
 		for (String key : serverFiles.keySet()) {
-			DuskConfigCustomFile customFile = DuskConfigCustomFile.getCustomFile(configMod.modid, key);
+			DuskConfigCustomFile customFile = DuskConfigCustomFile.getCustomFile(configMod.modId, key);
 			if (customFile != null) {
 				fileEntries.add(new DuskConfigCustomFileEntry(customFile, serverFiles.get(key).getAsString()));
 			}
@@ -117,12 +117,12 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 		return false;
 	}
 
-	public static Screen getScreen(Screen parent, String modid) {
-		if (!DuskConfigModToggles.hasConfigScreen(modid)) {
+	public static Screen getScreen(Screen parent, String modId) {
+		if (!DuskConfigModToggles.hasConfigScreen(modId)) {
 			return parent;
 		}
 
-		DuskConfigMod configMod = prepareConfigMod(modid);
+		DuskConfigMod configMod = prepareConfigMod(modId);
 		if (!ConfigServerClientHandler.canEditServerConfig()) {
 			return new DuskConfigEditScreen(parent, configMod);
 		}
@@ -138,7 +138,7 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 
 		return new ConfirmScreen(editServerConfig -> {
 			if (editServerConfig) {
-				ConfigServerClientHandler.requestServerConfig(parent, configMod.modid);
+				ConfigServerClientHandler.requestServerConfig(parent, configMod.modId);
 			}
 			else {
 				Minecraft.getInstance().setScreen(new DuskConfigEditScreen(parent, configMod));
@@ -146,10 +146,10 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 		}, title, question, serverButton, clientButton);
 	}
 
-	public static DuskConfigMod prepareConfigMod(String modid) {
+	public static DuskConfigMod prepareConfigMod(String modId) {
 		ConfigSyncClientHandler.restoreOwnValuesAfterLeavingServer();
 
-		DuskConfigMod configMod = DuskConfigMod.addListOnlyMod(modid);
+		DuskConfigMod configMod = DuskConfigMod.addListOnlyMod(modId);
 		DuskConfigFile.reload(configMod);
 		return configMod;
 	}
@@ -332,7 +332,7 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 			ConfigServerClientHandler.stopEditingServerConfig();
 		}
 		else {
-			DuskConfig.write(configMod.modid);
+			DuskConfig.write(configMod.modId);
 			saveChangedFiles();
 		}
 		this.minecraft.setScreen(parent);
@@ -371,7 +371,7 @@ public class DuskConfigEditScreen extends DuskConfigBaseScreen {
 		}
 
 		if (changedSettings.size() > 0 || changedFiles.size() > 0) {
-			ConfigServerClientHandler.sendChanges(configMod.modid, changedSettings, changedFiles);
+			ConfigServerClientHandler.sendChanges(configMod.modId, changedSettings, changedFiles);
 		}
 	}
 

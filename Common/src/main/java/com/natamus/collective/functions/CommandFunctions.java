@@ -20,7 +20,7 @@ import java.util.Objects;
 
 public class CommandFunctions {
 	public static String getRawCommandOutput(ServerLevel serverLevel, @Nullable Vec3 vec, String command) {
-		BaseCommandBlock bcb = new BaseCommandBlock() {
+		BaseCommandBlock commandBlock = new BaseCommandBlock() {
 			public @NotNull Vec3 getPosition() {
 				return Objects.requireNonNullElseGet(vec, () -> new Vec3(0, 0, 0));
 			}
@@ -48,28 +48,28 @@ public class CommandFunctions {
 				}
 				else {
 					this.setSuccessCount(0);
-					MinecraftServer minecraftserver = serverLevel.getServer();
+					MinecraftServer minecraftServer = serverLevel.getServer();
 					if (!StringUtil.isNullOrEmpty(this.getCommand())) {
 						try {
 							this.setLastOutput(null);
 
 							try (CloseableCommandBlockSource closedCommandBlockSource = new CloseableCommandBlockSource(serverLevel)) {
 								CommandSource commandSource = (CommandSource) Objects.requireNonNullElse(closedCommandBlockSource, CommandSource.NULL);
-								CommandSourceStack commandsourcestack = this.createCommandSourceStack(serverLevel, commandSource).withCallback((b, i) -> {
-									if (b) {
+								CommandSourceStack commandSourceStack = this.createCommandSourceStack(serverLevel, commandSource).withCallback((success, result) -> {
+									if (success) {
 										this.setSuccessCount(this.getSuccessCount() + 1);
 									}
 
 								});
-								minecraftserver.getCommands().performPrefixedCommand(commandsourcestack, this.getCommand());
+								minecraftServer.getCommands().performPrefixedCommand(commandSourceStack, this.getCommand());
 							}
 						}
 						catch (Throwable throwable) {
-							CrashReport crashreport = CrashReport.forThrowable(throwable, "Executing command block");
-							CrashReportCategory crashreportcategory = crashreport.addCategory("Command to be executed");
-							crashreportcategory.setDetail("Command", this::getCommand);
-							crashreportcategory.setDetail("Name", () -> this.getName().getString());
-							throw new ReportedException(crashreport);
+							CrashReport crashReport = CrashReport.forThrowable(throwable, "Executing command block");
+							CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
+							crashReportCategory.setDetail("Command", this::getCommand);
+							crashReportCategory.setDetail("Name", () -> this.getName().getString());
+							throw new ReportedException(crashReport);
 						}
 					}
 				}
@@ -77,10 +77,10 @@ public class CommandFunctions {
 			}
 		};
 
-		bcb.setCommand(command);
-		bcb.setTrackOutput(true);
-		bcb.performCommand(serverLevel);
+		commandBlock.setCommand(command);
+		commandBlock.setTrackOutput(true);
+		commandBlock.performCommand(serverLevel);
 
-		return bcb.getLastOutput().getString();
+		return commandBlock.getLastOutput().getString();
 	}
 }

@@ -24,18 +24,18 @@ public class DuskConfigModIcons {
 		this.height = height;
 	}
 
-	public static DuskConfigModIcons getIcon(String modid) {
-		if (icons.containsKey(modid)) {
-			return icons.get(modid);
+	public static DuskConfigModIcons getIcon(String modId) {
+		if (icons.containsKey(modId)) {
+			return icons.get(modId);
 		}
 
-		DuskConfigModIcons icon = loadIcon(modid);
-		icons.put(modid, icon);
+		DuskConfigModIcons icon = loadIcon(modId);
+		icons.put(modId, icon);
 		return icon;
 	}
 
-	private static DuskConfigModIcons loadIcon(String modid) {
-		byte[] iconBytes = Services.MODLOADER.getModIcon(modid);
+	private static DuskConfigModIcons loadIcon(String modId) {
+		byte[] iconBytes = Services.MODLOADER.getModIcon(modId);
 		if (iconBytes == null) {
 			return null;
 		}
@@ -48,9 +48,9 @@ public class DuskConfigModIcons {
 			return null;
 		}
 
-		Identifier texture = Identifier.fromNamespaceAndPath(CollectiveReference.MOD_ID, "modicon/" + modid);
+		Identifier texture = Identifier.fromNamespaceAndPath(CollectiveReference.MOD_ID, "modicon/" + modId);
 		DuskConfigModIcons icon = new DuskConfigModIcons(texture, image.getWidth(), image.getHeight());
-		Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "Collective mod icon " + modid, image));
+		Minecraft.getInstance().getTextureManager().register(texture, new DynamicTexture(() -> "Collective mod icon " + modId, image));
 		return icon;
 	}
 }

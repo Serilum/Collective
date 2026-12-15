@@ -1,6 +1,6 @@
 package com.natamus.collective.fabric.mixin;
 
-import com.natamus.collective.data.IEntityDataHolder;
+import com.natamus.collective.data.EntityDataHolder;
 import com.natamus.collective.fabric.callbacks.CollectiveItemEvents;
 import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
 import net.minecraft.nbt.CompoundTag;
@@ -39,14 +39,14 @@ public class ServerPlayerMixin {
 	}
 	
 	@Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "TAIL"))
-	private void ServerPlayer_drop(ItemStack itemStack, boolean bl, boolean bl2, CallbackInfoReturnable<ItemEntity> ci) {
+	private void ServerPlayer_drop(ItemStack itemStack, boolean randomly, boolean thrownFromHand, CallbackInfoReturnable<ItemEntity> ci) {
 		ServerPlayer serverPlayer = (ServerPlayer)(Object)this;
 		CollectiveItemEvents.ON_ITEM_TOSSED.invoker().onItemTossed(serverPlayer, itemStack);
 	}
 
 	@Inject(method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V", at = @At(value = "TAIL"))
 	public void ServerPlayer_restoreFrom(ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
-		CompoundTag stored = ((IEntityDataHolder)oldPlayer).collective_getStored();
-		((IEntityDataHolder)this).collective_setStored(stored);
+		CompoundTag stored = ((EntityDataHolder)oldPlayer).collective$getStored();
+		((EntityDataHolder)this).collective$setStored(stored);
 	}
 }

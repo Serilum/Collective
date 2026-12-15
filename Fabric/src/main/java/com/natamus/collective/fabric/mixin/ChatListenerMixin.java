@@ -21,7 +21,7 @@ public abstract class ChatListenerMixin {
 	@Unique GameProfile collective$gameProfile;
 
 	@Inject(method = "showMessageToPlayer", at = @At("HEAD"))
-	public void captureParams(ChatType.Bound bound, PlayerChatMessage playerChatMessage, Component component, GameProfile gameProfile, boolean bl, Instant instant, CallbackInfoReturnable<Boolean> cir) {
+	public void captureParams(ChatType.Bound bound, PlayerChatMessage playerChatMessage, Component component, GameProfile gameProfile, boolean onlyShowSecure, Instant instant, CallbackInfoReturnable<Boolean> cir) {
 		collective$bound = bound;
 		collective$gameProfile = gameProfile;
 	}

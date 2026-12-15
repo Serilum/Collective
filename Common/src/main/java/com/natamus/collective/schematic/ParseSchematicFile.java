@@ -31,20 +31,20 @@ public class ParseSchematicFile {
 		int width = schematic.getWidth();
 		int height = schematic.getHeight();
 
-		int xoffset = schematic.getOffsetX();
-		int yoffset = centerPos.getY() + extraYOffset;
-		int zoffset = schematic.getOffsetZ();
+		int xOffset = schematic.getOffsetX();
+		int yOffset = centerPos.getY() + extraYOffset;
+		int zOffset = schematic.getOffsetZ();
 		if (automaticCenter) {
-			xoffset = -(width/2);
+			xOffset = -(width/2);
 
-			if (yoffset + height > maxBuildHeight) {
-				yoffset = maxBuildHeight - height;
+			if (yOffset + height > maxBuildHeight) {
+				yOffset = maxBuildHeight - height;
 			}
 
-			zoffset = -(length/2);
+			zOffset = -(length/2);
 		}
 		else {
-			yoffset += schematic.getOffsetY();
+			yOffset += schematic.getOffsetY();
 		}
 
 		List<Pair<BlockPos, BlockState>> blocks = new ArrayList<>();
@@ -58,14 +58,14 @@ public class ParseSchematicFile {
 				continue;
 			}
 
-			blocks.add(new Pair<>(blockObject.getPosition().offset(centerPos.getX() + xoffset, yoffset, centerPos.getZ() + zoffset).immutable(), blockState));
+			blocks.add(new Pair<>(blockObject.getPosition().offset(centerPos.getX() + xOffset, yOffset, centerPos.getZ() + zOffset).immutable(), blockState));
 		}
 
 		List<Pair<BlockPos, Entity>> entities = new ArrayList<>();
 		for (Pair<BlockPos, CompoundTag> rawEntityPair : schematic.getEntityRelativePosPairs()) {
 			CompoundTag entityCompound = rawEntityPair.getSecond();
-			BlockPos actualEntityPosition = rawEntityPair.getFirst().offset(centerPos.getX() + xoffset, yoffset, centerPos.getZ() + zoffset).immutable();
-			Vec3 actualEntityExactPosition = SchematicFunctions.getPosition(entityCompound.getListOrEmpty("Pos")).add(centerPos.getX() + xoffset, yoffset, centerPos.getZ() + zoffset);
+			BlockPos actualEntityPosition = rawEntityPair.getFirst().offset(centerPos.getX() + xOffset, yOffset, centerPos.getZ() + zOffset).immutable();
+			Vec3 actualEntityExactPosition = SchematicFunctions.getPosition(entityCompound.getListOrEmpty("Pos")).add(centerPos.getX() + xOffset, yOffset, centerPos.getZ() + zOffset);
 
 			Entity newEntity = EntityType.loadEntityRecursive(entityCompound, level, EntitySpawnReason.STRUCTURE, entity -> {
 				entity.setPos(actualEntityExactPosition);
@@ -78,7 +78,7 @@ public class ParseSchematicFile {
 
 		List<BlockPos> blockEntityPositions = new ArrayList<>();
 		for (CompoundTag blockEntityCompoundTag : schematic.getBlockEntities()) {
-			blockEntityPositions.add(schematic.getBlockPosFromCompoundTag(blockEntityCompoundTag).offset(centerPos.getX() + xoffset, yoffset, centerPos.getZ() + zoffset));
+			blockEntityPositions.add(schematic.getBlockPosFromCompoundTag(blockEntityCompoundTag).offset(centerPos.getX() + xOffset, yOffset, centerPos.getZ() + zOffset));
 		}
 
 		return new ParsedSchematicObject(schematic, blocks, entities, blockEntityPositions, "Parsed successfully.", true);
