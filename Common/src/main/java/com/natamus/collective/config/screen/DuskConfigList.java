@@ -2,7 +2,9 @@ package com.natamus.collective.config.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -21,6 +23,16 @@ public class DuskConfigList extends ContainerObjectSelectionList<DuskConfigRow> 
 	@Override
 	protected boolean isValidMouseClick(int button) {
 		return button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT;
+	}
+
+	@Override
+	protected void renderItem(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
+		boolean isOddRow = index % 2 == 1;
+		if (isOddRow) {
+			guiGraphics.fill(this.getX(), top - 2, this.getRight(), top + height + 2, 0x0AFFFFFF);
+		}
+
+		super.renderItem(guiGraphics, mouseX, mouseY, partialTick, index, left, top, width, height);
 	}
 
 	@Override
