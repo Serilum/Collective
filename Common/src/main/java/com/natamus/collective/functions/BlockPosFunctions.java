@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -813,6 +814,14 @@ public class BlockPosFunctions {
 	}
 	public static Boolean withinDistance(BlockPos start, BlockPos end, double distance) {
 		return start.closerThan(end, distance);
+	}
+	public static Boolean withinDistance(Entity entity, BlockPos pos, double distance) {
+		return getDistance(entity, pos) < distance;
+	}
+
+	public static double getDistance(Entity entity, BlockPos pos) {
+		// Sable corrects Entity.distanceToSqr for blocks on its ships.
+		return Math.sqrt(entity.distanceToSqr(Vec3.atCenterOf(pos)));
 	}
 	// END: CHECK functions
 
