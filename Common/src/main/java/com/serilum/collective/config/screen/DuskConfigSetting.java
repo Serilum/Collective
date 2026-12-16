@@ -45,6 +45,9 @@ public class DuskConfigSetting {
 		else if (entry.isBoolean() || entry.hasOptions()) {
 			valueWidget = new DuskConfigButton(valueX, 0, valueWidth, 20, getButtonLabel(), button -> cycleValue(false), button -> cycleValue(true));
 		}
+		else if (entry.isSlider()) {
+			valueWidget = new DuskConfigSlider(valueX, 0, valueWidth, 20, entry, screen::onSettingChanged);
+		}
 		else {
 			int boxWidth = valueWidth;
 			if (entry.hasRange()) {
@@ -235,6 +238,9 @@ public class DuskConfigSetting {
 
 		if (valueWidget instanceof EditBox editBox) {
 			editBox.setValue(entry.getText());
+		}
+		else if (valueWidget instanceof DuskConfigSlider slider) {
+			slider.moveToEntryValue();
 		}
 		else {
 			valueWidget.setMessage(getButtonLabel());

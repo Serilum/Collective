@@ -30,6 +30,9 @@ public abstract class DuskConfig {
 		boolean fixed() default false;
 		boolean bounds() default false;
 		boolean coordinates() default false;
+		boolean slider() default false;
+		boolean percent() default false;
+		double step() default 0;
 	}
 
 	public static void addOldSettingsMerger(String modId, Predicate<JsonObject> merger) {
