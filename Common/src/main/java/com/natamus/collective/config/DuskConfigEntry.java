@@ -8,6 +8,7 @@ import com.natamus.collective.objects.IdCoordinates;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +30,8 @@ public class DuskConfigEntry {
 	public final boolean multiline;
 	public final boolean bounds;
 	public final boolean coordinates;
+	public final boolean slider;
+	public final boolean percent;
 	private final String name;
 	private final String displayName;
 	private final Class<?> type;
@@ -37,6 +40,7 @@ public class DuskConfigEntry {
 	private final Object defaultValue;
 	private final double min;
 	private final double max;
+	private final double step;
 	private Object value;
 
 	public DuskConfigEntry(Field field, List<String> description) {
@@ -62,6 +66,9 @@ public class DuskConfigEntry {
 		this.bounds = entry.bounds();
 		this.coordinates = entry.coordinates();
 		this.rgb = entry.rgb();
+		this.slider = entry.slider();
+		this.percent = entry.percent();
+		this.step = entry.step();
 
 		if (type.isEnum()) {
 			for (Object enumConstant : type.getEnumConstants()) {
@@ -97,6 +104,9 @@ public class DuskConfigEntry {
 		this.bounds = false;
 		this.coordinates = false;
 		this.rgb = false;
+		this.slider = false;
+		this.percent = false;
+		this.step = 0;
 	}
 
 	public DuskConfigEntry(String displayName, String registry, boolean weights, String value) {
@@ -125,6 +135,9 @@ public class DuskConfigEntry {
 		this.bounds = false;
 		this.coordinates = false;
 		this.rgb = false;
+		this.slider = false;
+		this.percent = false;
+		this.step = 0;
 	}
 
 	public DuskConfigEntry(String displayName, List<String> description, String registry, String filter, boolean idValues, boolean multiline, String value) {
@@ -151,6 +164,9 @@ public class DuskConfigEntry {
 		this.bounds = false;
 		this.coordinates = false;
 		this.rgb = false;
+		this.slider = false;
+		this.percent = false;
+		this.step = 0;
 	}
 
 	public boolean hasIdNumbers() {
@@ -333,6 +349,56 @@ public class DuskConfigEntry {
 
 	public boolean hasRange() {
 		return isNumber() && min != Double.MIN_NORMAL;
+	}
+
+	public boolean isSlider() {
+		return slider && hasRange() && max != Double.MAX_VALUE;
+	}
+
+	public double getSliderPosition() {
+		double number = ((Number) getValue()).doubleValue();
+		double position = (number - min) / (max - min);
+		return Math.min(1.0, Math.max(0.0, position));
+	}
+
+	public void setSliderPosition(double position) {
+		double number = getSteppedNumber(min + position * (max - min));
+		if (type == int.class) {
+			setValue((int) Math.round(number));
+		}
+		else if (type == float.class) {
+			setValue((float) number);
+		}
+		else {
+			setValue(number);
+		}
+	}
+
+	public String getSliderText() {
+		BigDecimal number = new BigDecimal(String.valueOf(getValue()));
+		if (percent) {
+			return getNumberText(number.movePointRight(2)) + "%";
+		}
+
+		return getNumberText(number);
+	}
+
+	public double getSliderStep() {
+		if (step > 0) {
+			return step;
+		}
+		if (type == int.class) {
+			return 1;
+		}
+
+		return 0.01;
+	}
+
+	private double getSteppedNumber(double number) {
+		BigDecimal stepSize = BigDecimal.valueOf(getSliderStep());
+		BigDecimal stepsFromMin = BigDecimal.valueOf(number - min).divide(stepSize, 0, RoundingMode.HALF_UP);
+		double steppedNumber = BigDecimal.valueOf(min).add(stepsFromMin.multiply(stepSize)).doubleValue();
+		return Math.min(max, Math.max(min, steppedNumber));
 	}
 
 	public boolean hasOptions() {
@@ -596,6 +662,15 @@ public class DuskConfigEntry {
 			return NumberFormat.getIntegerInstance(Locale.US).format((long) number);
 		}
 		return BigDecimal.valueOf(number).stripTrailingZeros().toPlainString();
+	}
+
+	private static String getNumberText(BigDecimal number) {
+		BigDecimal strippedNumber = number.stripTrailingZeros();
+		if (strippedNumber.scale() <= 0) {
+			return NumberFormat.getIntegerInstance(Locale.US).format(strippedNumber.longValue());
+		}
+
+		return strippedNumber.toPlainString();
 	}
 
 	private static String getCleanValue(String registry, String value) {
