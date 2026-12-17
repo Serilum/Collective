@@ -3,6 +3,7 @@ package com.natamus.collective.forge.services;
 import com.natamus.collective.services.helpers.ToolFunctionsHelper;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.*;
+import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.common.ToolActions;
 
@@ -52,6 +53,16 @@ public class ForgeToolFunctionsHelper implements ToolFunctionsHelper {
 	public static final ToolAction LIGHT_CAMPFIRE = ToolAction.get("light_campfire");
 	@Override public boolean isFlintAndSteel(ItemStack itemStack) {
 		return itemStack.getItem() instanceof FlintAndSteelItem || itemStack.canPerformAction(LIGHT_CAMPFIRE);
+	}
+
+	@Override
+	public boolean isSpear(ItemStack itemStack) {
+		return false;
+	}
+
+	@Override
+	public boolean isMace(ItemStack itemStack) {
+		return itemStack.getItem() instanceof MaceItem || itemStack.is(Tags.Items.TOOLS_MACE);
 	}
 
 	private static boolean canPerformOneOfActions(ItemStack itemStack, Set<ToolAction> toolActions) {

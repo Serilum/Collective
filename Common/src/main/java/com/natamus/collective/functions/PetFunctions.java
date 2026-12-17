@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 
 import java.io.IOException;
@@ -59,6 +60,10 @@ public class PetFunctions {
 			if (usesActionSource(mob, petActionSource)) {
 				return getSavedAction(getSaveData(mob), petActionSource);
 			}
+		}
+
+		if (mob instanceof AbstractHorse) {
+			return PetAction.WANDER;
 		}
 
 		return PetAction.FOLLOW;

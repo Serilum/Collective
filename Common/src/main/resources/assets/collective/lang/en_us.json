@@ -481,6 +481,7 @@
   "collective.quicksaving.message.orderquickloadll": "In order to quickload, you'll need to install the mod on the server or have cheat access.",
   "collective.quicksaving.message.quickloaded": "Quickloaded.",
   "collective.quicksaving.message.quicksaved": "Quicksaved.",
+  "key.category.quicksaving.quicksaving": "Quicksave & Quickload",
 
   "_comment_modname_recipecommands": "Recipe Commands",
   "collective.recipecommands.message.ingredients": "Ingredients:",

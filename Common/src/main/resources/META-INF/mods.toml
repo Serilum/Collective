@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="collective"
-version="9.1"
+version="9.2"
 displayName="Collective"
 displayURL="https://serilum.com/mod/collective"
 authors="Serilum"

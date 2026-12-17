@@ -12,4 +12,6 @@ public interface ToolFunctionsHelper {
 	boolean isHoe(ItemStack itemStack);
 	boolean isShears(ItemStack itemStack);
 	boolean isFlintAndSteel(ItemStack itemStack);
+	boolean isSpear(ItemStack itemStack);
+	boolean isMace(ItemStack itemStack);
 }
