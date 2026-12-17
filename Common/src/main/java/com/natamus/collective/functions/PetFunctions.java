@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.TagValueOutput;
 
@@ -62,6 +63,10 @@ public class PetFunctions {
 			if (usesActionSource(mob, petActionSource)) {
 				return getSavedAction(getSaveData(mob), petActionSource);
 			}
+		}
+
+		if (mob instanceof AbstractHorse) {
+			return PetAction.WANDER;
 		}
 
 		return PetAction.FOLLOW;

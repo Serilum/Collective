@@ -50,4 +50,14 @@ public class FabricToolFunctionsHelper implements ToolFunctionsHelper {
 	public boolean isFlintAndSteel(ItemStack itemStack) {
 		return itemStack.getItem() instanceof FlintAndSteelItem;
 	}
+
+	@Override
+	public boolean isSpear(ItemStack itemStack) {
+		return itemStack.is(ItemTags.SPEARS);
+	}
+
+	@Override
+	public boolean isMace(ItemStack itemStack) {
+		return itemStack.getItem() instanceof MaceItem || itemStack.is(ConventionalItemTags.MACE_TOOLS);
+	}
 }
