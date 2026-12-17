@@ -33,6 +33,7 @@ public abstract class DuskConfig {
 		boolean slider() default false;
 		boolean percent() default false;
 		double step() default 0;
+		String updateDefault() default "";
 	}
 
 	public static void addOldSettingsMerger(String modId, Predicate<JsonObject> merger) {
@@ -55,6 +56,10 @@ public abstract class DuskConfig {
 		}
 
 		for (DuskConfigEntry entry : configMod.entries) {
+			if (configMod.entriesNewInFile.contains(entry.getName())) {
+				continue;
+			}
+
 			if (!entry.isDefault()) {
 				return false;
 			}

@@ -81,7 +81,7 @@ public class DuskConfigFile {
 			JsonElement jsonEntry = json.get(entry.getName());
 			if (jsonEntry == null) {
 				configMod.entriesNewInFile.add(entry.getName());
-				entry.resetValue();
+				entry.resetValueForExistingConfig();
 				rewrite = true;
 				continue;
 			}
