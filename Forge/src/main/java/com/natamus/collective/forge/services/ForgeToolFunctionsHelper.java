@@ -54,6 +54,16 @@ public class ForgeToolFunctionsHelper implements ToolFunctionsHelper {
 		return itemStack.getItem() instanceof FlintAndSteelItem || itemStack.canPerformAction(LIGHT_CAMPFIRE);
 	}
 
+	@Override
+	public boolean isSpear(ItemStack itemStack) {
+		return false;
+	}
+
+	@Override
+	public boolean isMace(ItemStack itemStack) {
+		return false;
+	}
+
 	private static boolean canPerformOneOfActions(ItemStack itemStack, Set<ToolAction> toolActions) {
 		for (ToolAction toolAction : toolActions) {
 			if (itemStack.canPerformAction(toolAction)) {

@@ -3,7 +3,11 @@ package com.natamus.collective.fabric.mixin;
 import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
 import com.natamus.collective.fabric.callbacks.CollectiveItemEvents;
 import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
+import com.natamus.collective.fabric.data.PendingBlockBreakEvent;
 import com.natamus.collective.functions.TaskFunctions;
+import com.natamus.collective.services.Services;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -11,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,6 +51,23 @@ public class PlayerMixin {
 		}
 	}
 	
+	@Inject(method = "blockActionRestricted(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/GameType;)Z", at = @At(value = "HEAD"), cancellable = true)
+	private void Player_blockActionRestricted(Level level, BlockPos blockPos, GameType gameType, CallbackInfoReturnable<Boolean> cir) {
+		if (!((Object)this instanceof ServerPlayer serverPlayer)) {
+			return;
+		}
+
+		PendingBlockBreakEvent pendingBlockBreakEvent = (PendingBlockBreakEvent)serverPlayer.gameMode;
+		if (!blockPos.equals(pendingBlockBreakEvent.collective$getPendingBlockBreakEventPos())) {
+			return;
+		}
+
+		pendingBlockBreakEvent.collective$setPendingBlockBreakEventPos(null);
+		if (!Services.EVENTTRIGGER.triggerBlockBreakEvent(level, serverPlayer, blockPos, level.getBlockState(blockPos))) {
+			cir.setReturnValue(true);
+		}
+	}
+
 	@Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At(value = "HEAD"))
 	private void Player_drop(ItemStack itemStack, boolean thrownFromHand, CallbackInfoReturnable<ItemEntity> ci) {
 		Player player = (Player)(Object)this;

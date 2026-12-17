@@ -32,6 +32,7 @@ public class DuskConfigEntry {
 	public final boolean coordinates;
 	public final boolean slider;
 	public final boolean percent;
+	public final String updateDefault;
 	private final String name;
 	private final String displayName;
 	private final Class<?> type;
@@ -69,6 +70,7 @@ public class DuskConfigEntry {
 		this.slider = entry.slider();
 		this.percent = entry.percent();
 		this.step = entry.step();
+		this.updateDefault = entry.updateDefault();
 
 		if (type.isEnum()) {
 			for (Object enumConstant : type.getEnumConstants()) {
@@ -107,6 +109,7 @@ public class DuskConfigEntry {
 		this.slider = false;
 		this.percent = false;
 		this.step = 0;
+		this.updateDefault = "";
 	}
 
 	public DuskConfigEntry(String displayName, String registry, boolean weights, String value) {
@@ -138,6 +141,7 @@ public class DuskConfigEntry {
 		this.slider = false;
 		this.percent = false;
 		this.step = 0;
+		this.updateDefault = "";
 	}
 
 	public DuskConfigEntry(String displayName, List<String> description, String registry, String filter, boolean idValues, boolean multiline, String value) {
@@ -167,6 +171,7 @@ public class DuskConfigEntry {
 		this.slider = false;
 		this.percent = false;
 		this.step = 0;
+		this.updateDefault = "";
 	}
 
 	public boolean hasIdNumbers() {
@@ -313,6 +318,23 @@ public class DuskConfigEntry {
 
 	public void resetValue() {
 		setValue(copyValue(defaultValue));
+	}
+
+	public void resetValueForExistingConfig() {
+		if (updateDefault.isEmpty() || !setValueFromText(updateDefault)) {
+			resetValue();
+		}
+	}
+
+	public boolean hasReadableUpdateDefault() {
+		if (updateDefault.isEmpty()) {
+			return true;
+		}
+
+		Object currentValue = copyValue(getValue());
+		boolean isReadable = setValueFromText(updateDefault);
+		setValue(currentValue);
+		return isReadable;
 	}
 
 	public boolean isDefault() {
