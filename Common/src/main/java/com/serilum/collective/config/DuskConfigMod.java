@@ -1,5 +1,6 @@
 package com.serilum.collective.config;
 
+import com.serilum.collective.data.Constants;
 import com.serilum.collective.functions.ConfigFunctions;
 import com.serilum.collective.functions.DataFunctions;
 import com.serilum.collective.services.Services;
@@ -48,7 +49,12 @@ public class DuskConfigMod {
 			}
 
 			List<String> description = configMetaData.getOrDefault(field.getName(), new ArrayList<>());
-			entries.add(new DuskConfigEntry(field, description));
+			DuskConfigEntry entry = new DuskConfigEntry(field, description);
+			if (!entry.hasReadableUpdateDefault()) {
+				Constants.LOG.warn("[" + name + "] The updateDefault '" + entry.updateDefault + "' of '" + field.getName() + "' does not fit the setting, so updated configs get the normal default instead.");
+			}
+
+			entries.add(entry);
 		}
 
 		if (canBeDisabled()) {
