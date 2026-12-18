@@ -14,7 +14,7 @@ description='''Collective is a shared library with common code for all of Serilu
 '''
 credits='''Thank you very much to my Membership sponsors for supporting the development of this mod:  
 
-aternosorg, Cherriesaurus, Linda Jansen, MWS, Tyler Behl   
+aternosorg, Cherriesaurus, Linda Jansen, losivart, MWS, Tyler Behl   
 
 If you would like to contribute too, check out https://serilum.com/donate Appreciate it! <3
 '''
@@ -22,7 +22,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
 [[dependencies.collective]]
     modId="minecraft"
     type="required"
-    versionRange="[26.4]"
+    versionRange="[26.4.1]"
     ordering="NONE"
     side="BOTH"
 
