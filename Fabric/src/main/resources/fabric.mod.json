@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "collective",
-  "version": "9.2",
+  "version": "9.3",
 
   "name": "Collective",
   "description": "Collective is a shared library with common code for all of Serilum's mods.",
@@ -53,6 +53,7 @@
 	  " aternosorg",
 	  " Cherriesaurus",
 	  " Linda Jansen",
+	  " losivart",
 	  " MWS",
 	  " Tyler Behl"
   ]
