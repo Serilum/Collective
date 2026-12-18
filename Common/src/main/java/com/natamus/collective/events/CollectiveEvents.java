@@ -105,16 +105,16 @@ public class CollectiveEvents {
 			return true;
 		}
 
+		EntityType<?> entityType = entity.getType();
+		if (!GlobalVariables.activeSAMEntityTypes.contains(entityType)) {
+			return true;
+		}
+
 		Set<String> tags = entity.entityTags();
 		if (tags.contains(CollectiveReference.MOD_ID + ".checked")) {
 			return true;
 		}
 		entity.addTag(CollectiveReference.MOD_ID + ".checked");
-
-		EntityType<?> entityType = entity.getType();
-		if (!GlobalVariables.activeSAMEntityTypes.contains(entityType)) {
-			return true;
-		}
 
 		boolean isFromSpawner = tags.contains(CollectiveReference.MOD_ID + ".fromspawner");
 
@@ -128,7 +128,7 @@ public class CollectiveEvents {
 				continue;
 			}
 			if (sam.fromEntityType.equals(entityType)) {
-				if ((sam.onlyFromSpawner && !isFromSpawner) || (!sam.onlyFromSpawner && isFromSpawner)) {
+				if (!sam.isAllowedSpawnSource(isFromSpawner)) {
 					continue;
 				}
 				candidates.add(sam);
@@ -172,6 +172,9 @@ public class CollectiveEvents {
 				continue;
 			}
 			if (!sam.isInAllowedBiome(level, entity.blockPosition())) {
+				continue;
+			}
+			if (sam.hasToEntityNearby(level, eVec)) {
 				continue;
 			}
 
