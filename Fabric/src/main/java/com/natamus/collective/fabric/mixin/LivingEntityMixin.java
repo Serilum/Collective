@@ -1,6 +1,7 @@
 package com.natamus.collective.fabric.mixin;
 
 import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
+import com.natamus.collective.fabric.callbacks.CollectiveItemEvents;
 import com.natamus.collective.fabric.events.CollectiveFabricEvents;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.InteractionHand;
@@ -8,10 +9,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -25,6 +28,8 @@ public abstract class LivingEntityMixin {
 	@Shadow protected ItemStack useItem;
 
 	@Shadow public abstract InteractionHand getUsedItemHand();
+
+	@Unique private ItemStack collective$finishingStack = ItemStack.EMPTY;
 
 	@Inject(method = "tick()V", at = @At(value = "HEAD"))
 	public void LivingEntity_tick(CallbackInfo ci) {
@@ -99,5 +104,25 @@ public abstract class LivingEntityMixin {
 		Level level = livingEntity.level();
 
 		CollectiveEntityEvents.ON_ENTITY_IS_JUMPING.invoker().onLivingJump(level, livingEntity);
+	}
+
+	@Inject(method = "completeUsingItem()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;finishUsingItem(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;"))
+	protected void LivingEntity_completeUsingItem(CallbackInfo ci) {
+		collective$finishingStack = useItem.copy();
+	}
+
+	@ModifyVariable(method = "completeUsingItem()V", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/item/ItemStack;finishUsingItem(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/item/ItemStack;"), ordinal = 0)
+	private ItemStack LivingEntity_completeUsingItem_result(ItemStack resultStack) {
+		LivingEntity livingEntity = (LivingEntity)(Object)this;
+		if (!(livingEntity instanceof Player player)) {
+			return resultStack;
+		}
+
+		ItemStack changedStack = CollectiveItemEvents.ON_ITEM_USE_FINISHED.invoker().onItemUsedFinished(player, collective$finishingStack, resultStack, getUsedItemHand());
+		if (changedStack != null) {
+			return changedStack;
+		}
+
+		return resultStack;
 	}
 }

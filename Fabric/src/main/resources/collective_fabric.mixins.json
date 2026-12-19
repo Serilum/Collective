@@ -22,7 +22,6 @@
     "FishingRodHookedTriggerMixin",
     "InventoryChangeTriggerMixin",
     "ItemEntityMixin",
-    "ItemStackMixin",
     "LanguageMixin",
     "LightningBoltMixin",
     "LivingEntityMixin",
