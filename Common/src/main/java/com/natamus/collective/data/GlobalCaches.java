@@ -1,7 +1,10 @@
 package com.natamus.collective.data;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,4 +32,7 @@ public class GlobalCaches {
 	public static final Map<String, Boolean> modEnabledCache = new ConcurrentHashMap<>();
 
 	public static String serverTranslationPackHash = null;
+
+	public static RecipeManager unlockableRecipesSource = null;
+	public static HashMap<Item, List<Recipe<?>>> unlockableRecipesByIngredient = new HashMap<>();
 }
