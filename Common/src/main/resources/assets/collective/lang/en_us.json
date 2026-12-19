@@ -470,6 +470,7 @@
   "collective.pumpkillagersquest.message.successfullydeletedpumpkillager": "Successfully deleted %1$s pumpkillager tags for %2$s.",
 
   "_comment_modname_quickpaths": "Quick Paths",
+  "collective.quickpaths.message.blocksrestored": "%s blocks restored.",
   "collective.quickpaths.message.grassblocksrestored": "%s grass blocks restored.",
   "collective.quickpaths.message.pathblockscreated": "Path of %s blocks created. To undo, right click last clicked block again.",
   "collective.quickpaths.message.shoveltoodamaged": "Your shovel is too damaged to create paths.",
