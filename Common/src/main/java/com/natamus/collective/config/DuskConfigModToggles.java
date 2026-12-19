@@ -50,6 +50,10 @@ public class DuskConfigModToggles {
 		}
 	}
 
+	public static boolean isKnownMod(String modId) {
+		return knownModIds.contains(modId);
+	}
+
 	public static List<String> getKnownModIds() {
 		List<String> modIds = new ArrayList<>(knownModIds);
 		Collections.sort(modIds);

@@ -21,6 +21,7 @@
     "ExplosionMixin",
     "FileToIdConverterMixin",
     "FishingRodHookedTriggerMixin",
+    "InventoryChangeTriggerMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
     "LanguageMixin",
