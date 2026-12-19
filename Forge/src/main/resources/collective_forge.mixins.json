@@ -10,6 +10,7 @@
     "BoneMealItemMixin",
     "EntityMixin",
     "FileToIdConverterMixin",
+    "InventoryChangeTriggerMixin",
     "NetherPortalBlockMixin",
     "PatrolSpawnerMixin",
     "PrimaryLevelDataMixin",
