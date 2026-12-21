@@ -1,6 +1,7 @@
 package com.natamus.collective.neoforge.services;
 
 import com.natamus.collective.services.helpers.ToolFunctionsHelper;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.common.ItemAbilities;
@@ -22,7 +23,7 @@ public class NeoForgeToolFunctionsHelper implements ToolFunctionsHelper {
 
 	@Override
 	public boolean isShield(ItemStack itemStack) {
-		return itemStack.getItem() instanceof ShieldItem;
+		return itemStack.getItem() instanceof ShieldItem || itemStack.has(DataComponents.BLOCKS_ATTACKS) || itemStack.is(Tags.Items.TOOLS_SHIELD);
 	}
 
 	@Override

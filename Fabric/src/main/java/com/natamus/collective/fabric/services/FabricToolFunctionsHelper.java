@@ -2,6 +2,7 @@ package com.natamus.collective.fabric.services;
 
 import com.natamus.collective.services.helpers.ToolFunctionsHelper;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.*;
 
@@ -18,7 +19,7 @@ public class FabricToolFunctionsHelper implements ToolFunctionsHelper {
 
 	@Override
 	public boolean isShield(ItemStack itemStack) {
-		return itemStack.getItem() instanceof ShieldItem || itemStack.is(ConventionalItemTags.SHIELD_TOOLS);
+		return itemStack.getItem() instanceof ShieldItem || itemStack.has(DataComponents.BLOCKS_ATTACKS) || itemStack.is(ConventionalItemTags.SHIELD_TOOLS);
 	}
 
 	@Override
