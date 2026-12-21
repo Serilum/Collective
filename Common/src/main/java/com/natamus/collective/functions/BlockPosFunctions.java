@@ -502,6 +502,8 @@ public class BlockPosFunctions {
 			return null;
 		}
 
+		generateChunkSoModdedBiomeSourcesKnowTheSeed(serverLevel, nearPos);
+
 		RandomState randomState = chunkSource.randomState();
 		Climate.Sampler climateSampler = randomState.sampler();
 
@@ -509,6 +511,7 @@ public class BlockPosFunctions {
 		BlockPos firstLandColumnNearEdge = null;
 		BlockPos firstWaterColumnAwayFromEdge = null;
 		BlockPos firstWaterColumnNearEdge = null;
+		BlockPos firstCaveFloorNearEdge = null;
 		int surfaceChecks = 0;
 
 		for (BlockPos.MutableBlockPos sampleColumn : BlockPos.spiralAround(BlockPos.ZERO, searchRadius / 32, Direction.EAST, Direction.SOUTH)) {
@@ -533,7 +536,7 @@ public class BlockPosFunctions {
 			}
 
 			if (isBiomeAt(biomeSource, climateSampler, biomePredicate, x, surfaceY, z)) {
-				boolean isAwayFromEdge = isBiomeAroundOnSurface(biomeSource, climateSampler, biomePredicate, x, surfaceY, z, minimumDistanceFromBiomeEdge);
+				boolean isAwayFromEdge = isBiomeAround(biomeSource, climateSampler, biomePredicate, x, surfaceY, z, minimumDistanceFromBiomeEdge);
 				boolean isOnLand = !preferLand || isLandColumn(serverLevel, chunkGenerator, randomState, x, surfaceY, z);
 				if (isAwayFromEdge && isOnLand) {
 					BlockPos standingPos = getStandingBlockPos(serverLevel, x, surfaceY, z);
@@ -553,15 +556,59 @@ public class BlockPosFunctions {
 				else if (!isOnLand && !isAwayFromEdge && firstWaterColumnNearEdge == null) {
 					firstWaterColumnNearEdge = column;
 				}
+				continue;
+			}
+
+			NoiseColumn noiseColumn = chunkGenerator.getBaseColumn(x, z, serverLevel, randomState);
+			BlockPos caveFloorAwayFromEdge = getCaveFloorInBiome(serverLevel, noiseColumn, biomeSource, climateSampler, biomePredicate, new BlockPos(x, surfaceY, z), minimumDistanceFromBiomeEdge);
+			if (caveFloorAwayFromEdge != null) {
+				BlockPos standingPos = getStandingBlockPosNear(serverLevel, caveFloorAwayFromEdge);
+				if (standingPos != null) {
+					return standingPos;
+				}
+				continue;
+			}
+
+			if (firstCaveFloorNearEdge == null) {
+				firstCaveFloorNearEdge = getCaveFloorInBiome(serverLevel, noiseColumn, biomeSource, climateSampler, biomePredicate, new BlockPos(x, surfaceY, z), 0);
 			}
 		}
 
-		BlockPos bestColumn = getFirstFoundColumn(firstLandColumnNearEdge, firstWaterColumnAwayFromEdge, firstWaterColumnNearEdge, firstColumnWithBiome);
-		if (bestColumn == null) {
+		BlockPos bestSurfaceColumn = getFirstFoundColumn(firstLandColumnNearEdge, firstWaterColumnAwayFromEdge, firstWaterColumnNearEdge);
+		if (bestSurfaceColumn != null) {
+			return getStandingBlockPos(serverLevel, bestSurfaceColumn.getX(), bestSurfaceColumn.getY(), bestSurfaceColumn.getZ());
+		}
+
+		if (firstCaveFloorNearEdge != null) {
+			BlockPos standingPos = getStandingBlockPosNear(serverLevel, firstCaveFloorNearEdge);
+			if (standingPos != null) {
+				return standingPos;
+			}
+		}
+
+		if (firstColumnWithBiome == null) {
 			return null;
 		}
 
-		return getStandingBlockPos(serverLevel, bestColumn.getX(), bestColumn.getY(), bestColumn.getZ());
+		return getStandingBlockPos(serverLevel, firstColumnWithBiome.getX(), firstColumnWithBiome.getY(), firstColumnWithBiome.getZ());
+	}
+
+	private static void generateChunkSoModdedBiomeSourcesKnowTheSeed(ServerLevel serverLevel, BlockPos pos) {
+		serverLevel.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.STRUCTURE_STARTS);
+	}
+
+	private static BlockPos getCaveFloorInBiome(ServerLevel serverLevel, NoiseColumn noiseColumn, BiomeSource biomeSource, Climate.Sampler climateSampler, Predicate<Holder<Biome>> biomePredicate, BlockPos surfacePos, int edgeDistance) {
+		for (int y = surfacePos.getY() - 1; y > serverLevel.getMinY(); y--) {
+			if (!isStandingSpot(noiseColumn.getBlock(y - 1), noiseColumn.getBlock(y), noiseColumn.getBlock(y + 1))) {
+				continue;
+			}
+
+			if (isBiomeAt(biomeSource, climateSampler, biomePredicate, surfacePos.getX(), y, surfacePos.getZ()) && isBiomeAround(biomeSource, climateSampler, biomePredicate, surfacePos.getX(), y, surfacePos.getZ(), edgeDistance)) {
+				return surfacePos.atY(y);
+			}
+		}
+
+		return null;
 	}
 
 	private static int getStandingY(ServerLevel serverLevel, ChunkGenerator chunkGenerator, RandomState randomState, int x, int z) {
@@ -593,7 +640,10 @@ public class BlockPosFunctions {
 			return getSurfaceBlockPos(serverLevel, x, z);
 		}
 
-		BlockPos noisePos = new BlockPos(x, standingY, z);
+		return getStandingBlockPosNear(serverLevel, new BlockPos(x, standingY, z));
+	}
+
+	private static BlockPos getStandingBlockPosNear(ServerLevel serverLevel, BlockPos noisePos) {
 		if (isStandingSpot(serverLevel, noisePos)) {
 			return noisePos;
 		}
@@ -671,11 +721,11 @@ public class BlockPosFunctions {
 		return false;
 	}
 
-	private static boolean isBiomeAroundOnSurface(BiomeSource biomeSource, Climate.Sampler climateSampler, Predicate<Holder<Biome>> biomePredicate, int x, int surfaceY, int z, int distance) {
+	private static boolean isBiomeAround(BiomeSource biomeSource, Climate.Sampler climateSampler, Predicate<Holder<Biome>> biomePredicate, int x, int y, int z, int distance) {
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			int aroundX = x + direction.getStepX() * distance;
 			int aroundZ = z + direction.getStepZ() * distance;
-			if (!isBiomeAt(biomeSource, climateSampler, biomePredicate, aroundX, surfaceY, aroundZ)) {
+			if (!isBiomeAt(biomeSource, climateSampler, biomePredicate, aroundX, y, aroundZ)) {
 				return false;
 			}
 		}
