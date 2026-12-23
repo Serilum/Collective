@@ -2,6 +2,7 @@ package com.serilum.collective.fabric.mixin;
 
 import com.serilum.collective.events.CollectiveSpawnCheckEvents;
 import com.serilum.collective.fabric.callbacks.CollectiveSpawnEvents;
+import com.serilum.collective.functions.SpawnEntityFunctions;
 import com.serilum.collective.util.CollectiveReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +38,10 @@ public abstract class BaseSpawnerMixin {
 			delay(serverLevel, pos);
 		}
 		else if (!CollectiveSpawnCheckEvents.onMobCheckSpawn(mob, serverLevel, pos, EntitySpawnReason.SPAWNER)) {
+			ci.cancel();
+			delay(serverLevel, pos);
+		}
+		else if (SpawnEntityFunctions.isSpawnerAreaFullWithReplacements(serverLevel, (BaseSpawner)(Object)this, pos, mob)) {
 			ci.cancel();
 			delay(serverLevel, pos);
 		}

@@ -7,14 +7,19 @@ import com.serilum.collective.data.BlockEntityData;
 import com.serilum.collective.events.CollectiveEvents;
 import com.serilum.collective.events.CollectiveSpawnCheckEvents;
 import com.serilum.collective.functions.ConfigFunctions;
+import com.serilum.collective.functions.SpawnEntityFunctions;
 import com.serilum.collective.functions.WorldFunctions;
 import com.serilum.collective.translations.ServerTranslationPack;
 import com.serilum.collective.util.CollectiveReference;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -113,6 +118,25 @@ public class RegisterCollectiveNeoForgeEvents {
 
 		if (!CollectiveSpawnCheckEvents.onMobCheckSpawn(mob, (ServerLevel)level, null, spawnReason)) {
 			e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onSpawnerMobPositionCheck(MobSpawnEvent.PositionCheck e) {
+		Level level = WorldFunctions.getWorldIfInstanceOfAndNotRemote(e.getLevel());
+		if (level == null) {
+			return;
+		}
+
+		BaseSpawner spawner = e.getSpawner();
+		if (spawner == null || spawner.getOwner() == null) {
+			return;
+		}
+
+		BlockPos spawnerPos = spawner.getOwner().map(BlockEntity::getBlockPos, Entity::blockPosition);
+		if (SpawnEntityFunctions.isSpawnerAreaFullWithReplacements((ServerLevel)level, spawner, spawnerPos, e.getEntity())) {
+			e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+			spawner.delay(level, spawnerPos);
 		}
 	}
 

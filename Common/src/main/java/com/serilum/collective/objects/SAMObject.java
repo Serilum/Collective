@@ -73,6 +73,14 @@ public class SAMObject {
 		return true;
 	}
 
+	public boolean canReplaceSpawnerMob(EntityType<?> spawnerMobType, Level level, BlockPos spawnerPos) {
+		if (!spawnerMobType.equals(fromEntityType) || rideNotReplace || changeChance <= 0) {
+			return false;
+		}
+
+		return isAllowedSpawnSource(true) && isInAllowedDimension(level) && isInAllowedBiome(level, spawnerPos);
+	}
+
 	public boolean isInAllowedDimension(Level level) {
 		if (dimensionIds.isBlank()) {
 			return true;
