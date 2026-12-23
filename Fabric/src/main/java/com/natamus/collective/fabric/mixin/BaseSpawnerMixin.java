@@ -2,6 +2,7 @@ package com.natamus.collective.fabric.mixin;
 
 import com.natamus.collective.events.CollectiveSpawnCheckEvents;
 import com.natamus.collective.fabric.callbacks.CollectiveSpawnEvents;
+import com.natamus.collective.functions.SpawnEntityFunctions;
 import com.natamus.collective.util.CollectiveReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -36,6 +37,10 @@ public abstract class BaseSpawnerMixin {
 			delay(serverLevel, blockPos);
 		}
 		else if (!CollectiveSpawnCheckEvents.onMobCheckSpawn(mob, serverLevel, blockPos, MobSpawnType.SPAWNER)) {
+			ci.cancel();
+			delay(serverLevel, blockPos);
+		}
+		else if (SpawnEntityFunctions.isSpawnerAreaFullWithReplacements(serverLevel, (BaseSpawner)(Object)this, blockPos, mob)) {
 			ci.cancel();
 			delay(serverLevel, blockPos);
 		}
