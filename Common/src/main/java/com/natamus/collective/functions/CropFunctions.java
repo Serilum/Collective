@@ -115,12 +115,11 @@ public class CropFunctions {
 	}
 	
 	public static boolean growCactus(Level level, BlockPos pos) {
-		int height = level.getHeight();
-		for (int y = pos.getY(); y <= height; y++) {
+		for (int y = pos.getY(); y <= level.getMaxY(); y++) {
 			BlockPos upPos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = level.getBlockState(upPos).getBlock();
-			if (block != Blocks.CACTUS) {
-				if (block.equals(Blocks.AIR)) {
+			BlockState upState = level.getBlockState(upPos);
+			if (!upState.is(Blocks.CACTUS)) {
+				if (upState.isAir()) {
 					level.setBlockAndUpdate(upPos, Blocks.CACTUS.defaultBlockState());
 					showGrowthEffects(level, upPos);
 					return true;
@@ -132,12 +131,11 @@ public class CropFunctions {
 	}
 
 	public static boolean growSugarcane(Level level, BlockPos pos) {
-		int height = level.getHeight();
-		for (int y = pos.getY(); y <= height; y++) {
+		for (int y = pos.getY(); y <= level.getMaxY(); y++) {
 			BlockPos upPos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = level.getBlockState(upPos).getBlock();
-			if (block != Blocks.SUGAR_CANE) {
-				if (block.equals(Blocks.AIR)) {
+			BlockState upState = level.getBlockState(upPos);
+			if (!upState.is(Blocks.SUGAR_CANE)) {
+				if (upState.isAir()) {
 					level.setBlockAndUpdate(upPos, Blocks.SUGAR_CANE.defaultBlockState());
 					showGrowthEffects(level, upPos);
 					return true;
@@ -149,11 +147,11 @@ public class CropFunctions {
 	}
 
 	public static boolean growVine(Level level, BlockPos pos) {
-		for (int y = pos.getY(); y > 0; y--) {
+		for (int y = pos.getY(); y >= level.getMinY(); y--) {
 			BlockPos downPos = new BlockPos(pos.getX(), y, pos.getZ());
-			Block block = level.getBlockState(downPos).getBlock();
-			if (block != Blocks.VINE) {
-				if (block.equals(Blocks.AIR)) {
+			BlockState downState = level.getBlockState(downPos);
+			if (!downState.is(Blocks.VINE)) {
+				if (downState.isAir()) {
 					level.setBlockAndUpdate(downPos, level.getBlockState(pos));
 					showGrowthEffects(level, downPos);
 					return true;
