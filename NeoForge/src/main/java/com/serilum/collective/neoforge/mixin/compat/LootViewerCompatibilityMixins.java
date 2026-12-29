@@ -3,7 +3,6 @@ package com.serilum.collective.neoforge.mixin.compat;
 import com.serilum.collective.compat.LootViewerCompatibility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,8 +20,10 @@ public class LootViewerCompatibilityMixins {
 	@Mixin(targets = "com.yanny.ali.network.AbstractServer", priority = 1001, remap = false)
 	public static class AbstractServerMixin {
 		@Inject(method = "collectLootTables", at = @At(value = "RETURN"))
-		private static void collectLootTables(ReloadableServerRegistries.Holder lootRegistries, CallbackInfoReturnable<Map<Identifier, LootTable>> cir) {
-			LootViewerCompatibility.addExtraMobDropsToLootTables(cir.getReturnValue(), lootRegistries);
+		private static void collectLootTables(ReloadableServerRegistries.Holder lootRegistries, CallbackInfoReturnable<?> cir) {
+			if (cir.getReturnValue() instanceof Map<?, ?> lootTables) {
+				LootViewerCompatibility.addExtraMobDropsToLootTables(lootTables, lootRegistries);
+			}
 		}
 	}
 

@@ -1,5 +1,6 @@
 package com.serilum.collective.compat;
 
+import com.serilum.collective.data.Constants;
 import com.serilum.collective.objects.ExtraMobDrop;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.TypedDataComponent;
@@ -39,7 +40,36 @@ public class LootViewerCompatibility {
 		extraMobDropProviders.add(extraMobDropProvider);
 	}
 
-	public static void addExtraMobDropsToLootTables(Map<Identifier, LootTable> lootTables, ReloadableServerRegistries.Holder lootRegistries) {
+	@SuppressWarnings("unchecked")
+	public static void addExtraMobDropsToLootTables(Map<?, ?> lootTables, ReloadableServerRegistries.Holder lootRegistries) {
+		if (extraMobDropProviders.isEmpty()) {
+			return;
+		}
+
+		if (!hasOnlyLootTablesById(lootTables)) {
+			Constants.LOG.warn("Unable to show the extra mob drops in Advanced Loot Info, as this version of it stores its loot tables differently.");
+			return;
+		}
+
+		try {
+			putLootTablesWithExtraMobDrops((Map<Identifier, LootTable>)lootTables, lootRegistries);
+		}
+		catch (RuntimeException ex) {
+			Constants.LOG.warn("Unable to show the extra mob drops in Advanced Loot Info.", ex);
+		}
+	}
+
+	private static boolean hasOnlyLootTablesById(Map<?, ?> lootTables) {
+		for (Map.Entry<?, ?> entry : lootTables.entrySet()) {
+			if (!(entry.getKey() instanceof Identifier) || !(entry.getValue() instanceof LootTable)) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static void putLootTablesWithExtraMobDrops(Map<Identifier, LootTable> lootTables, ReloadableServerRegistries.Holder lootRegistries) {
 		for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
 			Optional<ResourceKey<LootTable>> optionalLootTableKey = entityType.getDefaultLootTable();
 			List<ExtraMobDrop> extraMobDrops = getExtraMobDrops(entityType);
@@ -62,6 +92,21 @@ public class LootViewerCompatibility {
 			return lootTable;
 		}
 
+		try {
+			List<ExtraMobDrop> extraMobDrops = getExtraMobDropsOfLootTable(lootTable, lootRegistries);
+			if (extraMobDrops.isEmpty()) {
+				return lootTable;
+			}
+
+			return getLootTableWithExtraMobDrops(lootTable, extraMobDrops, lootRegistries);
+		}
+		catch (RuntimeException ex) {
+			Constants.LOG.warn("Unable to show the extra mob drops in Just Enough Resources.", ex);
+			return lootTable;
+		}
+	}
+
+	private static List<ExtraMobDrop> getExtraMobDropsOfLootTable(LootTable lootTable, ReloadableServerRegistries.Holder lootRegistries) {
 		List<ExtraMobDrop> extraMobDrops = new ArrayList<>();
 
 		for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
@@ -70,11 +115,7 @@ public class LootViewerCompatibility {
 			}
 		}
 
-		if (extraMobDrops.isEmpty()) {
-			return lootTable;
-		}
-
-		return getLootTableWithExtraMobDrops(lootTable, extraMobDrops, lootRegistries);
+		return extraMobDrops;
 	}
 
 	private static List<ExtraMobDrop> getExtraMobDrops(EntityType<?> entityType) {
