@@ -45,6 +45,10 @@ public class Dispatcher {
 	 * @param <T>    - The type
 	 */
 	public static <T> void sendToClient(T packet, ServerPlayer player) {
+		if (!hasOpenConnection(player)) {
+			return;
+		}
+
 		Network.getNetworkHandler().sendToClient(packet, player);
 	}
 
@@ -57,7 +61,11 @@ public class Dispatcher {
 	 * @return whether the client has the packet registered
 	 */
 	public static <T> boolean isRegisteredOnClient(Class<T> packetClass, ServerPlayer player) {
-		return Network.getNetworkHandler().isRegisteredOnClient(packetClass, player);
+		return hasOpenConnection(player) && Network.getNetworkHandler().isRegisteredOnClient(packetClass, player);
+	}
+
+	private static boolean hasOpenConnection(ServerPlayer player) {
+		return player.connection != null && player.connection.isAcceptingMessages();
 	}
 
 	public static <T> boolean isRegisteredOnServer(Class<T> packetClass) {

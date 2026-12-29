@@ -35,4 +35,9 @@ public abstract class ChatListenerMixin {
 			collective$gameProfile = null;
 		}
 	}
+
+	@ModifyVariable(method = "method_45745(Lnet/minecraft/network/chat/ChatType$Bound;Lnet/minecraft/network/chat/Component;Ljava/time/Instant;)Z", at = @At(value = "STORE"), ordinal = 1)
+	private Component modifyDisguisedMessage(Component component, ChatType.Bound bound) {
+		return CollectiveChatEvents.CLIENT_CHAT_RECEIVED.invoker().onClientChat(bound.chatType(), component, null);
+	}
 }
