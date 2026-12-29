@@ -34,3 +34,7 @@ accessible field net/minecraft/client/gui/screens/inventory/AbstractSignEditScre
 accessible method net/minecraft/world/entity/animal/horse/AbstractHorse getFlag (I)Z
 accessible field net/minecraft/world/level/block/TrapDoorBlock type Lnet/minecraft/world/level/block/state/properties/BlockSetType;
 accessible method net/minecraft/world/item/context/UseOnContext <init> (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/phys/BlockHitResult;)V
+accessible method net/minecraft/world/level/storage/loot/LootTable <init> (Lnet/minecraft/world/level/storage/loot/parameters/LootContextParamSet;Lnet/minecraft/resources/ResourceLocation;[Lnet/minecraft/world/level/storage/loot/LootPool;[Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;)V
+accessible field net/minecraft/world/level/storage/loot/LootTable randomSequence Lnet/minecraft/resources/ResourceLocation;
+accessible field net/minecraft/world/level/storage/loot/LootTable pools [Lnet/minecraft/world/level/storage/loot/LootPool;
+accessible field net/minecraft/world/level/storage/loot/LootTable functions [Lnet/minecraft/world/level/storage/loot/functions/LootItemFunction;

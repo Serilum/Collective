@@ -752,9 +752,9 @@ public class BlockPosFunctions {
 		}
 
 		BlockPos spawnPos = null;
-		for (int y = serverLevel.getHeight()-1; y > 0; y--) {
+		for (int y = serverLevel.getMaxBuildHeight()-1; y >= serverLevel.getMinBuildHeight(); y--) {
 			BlockPos checkPos = new BlockPos(villagePos.getX(), y, villagePos.getZ());
-			if (serverLevel.getBlockState(checkPos).getBlock().equals(Blocks.AIR)) {
+			if (serverLevel.getBlockState(checkPos).isAir()) {
 				continue;
 			}
 			spawnPos = checkPos.above().immutable();

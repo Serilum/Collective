@@ -26,6 +26,7 @@ minecraft {
         client {
             workingDirectory project.file('run')
             args "-mixin.config=collective_forge.mixins.json" // mixin
+            args "-mixin.config=collective_forge.compat.mixins.json"
 
             ideaModule "${rootProject.name}.${project.name}.main"
             taskName 'Client'
@@ -42,6 +43,7 @@ minecraft {
         server {
             workingDirectory project.file('run')
             args "-mixin.config=collective_forge.mixins.json" // mixin
+            args "-mixin.config=collective_forge.compat.mixins.json"
 
             ideaModule "${rootProject.name}.${project.name}.main"
             taskName 'Server'
@@ -58,6 +60,7 @@ minecraft {
         data {
             workingDirectory project.file('run')
             args "-mixin.config=collective_forge.mixins.json" // mixin
+            args "-mixin.config=collective_forge.compat.mixins.json"
 
             ideaModule "${rootProject.name}.${project.name}.main"
             args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
@@ -86,6 +89,7 @@ dependencies {
 mixin { // mixin
     add sourceSets.main, "collective_forge.refmap.json" // mixin
     config 'collective_forge.mixins.json' // mixin
+    config 'collective_forge.compat.mixins.json'
     
     debug.verbose = true // mixin
     debug.export = true // mixin
