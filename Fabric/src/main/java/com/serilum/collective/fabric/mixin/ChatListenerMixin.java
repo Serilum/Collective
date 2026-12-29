@@ -26,7 +26,7 @@ public abstract class ChatListenerMixin {
 		collective$gameProfile = gameProfile;
 	}
 
-	@ModifyVariable(method = "showMessageToPlayer", at = @At("HEAD"), argsOnly = true)
+	@ModifyVariable(method = "showMessageToPlayer", at = @At(value = "STORE"), ordinal = 1)
 	public Component modifyMessage(Component component) {
 		try {
 			return CollectiveChatEvents.CLIENT_CHAT_RECEIVED.invoker().onClientChat(collective$bound.chatType().value(), component, (collective$gameProfile != null ? collective$gameProfile.id() : null));
@@ -34,5 +34,10 @@ public abstract class ChatListenerMixin {
 			collective$bound = null;
 			collective$gameProfile = null;
 		}
+	}
+
+	@ModifyVariable(method = "lambda$handleDisguisedChatMessage$0", at = @At(value = "STORE"), ordinal = 1)
+	private Component modifyDisguisedMessage(Component component, ChatType.Bound bound) {
+		return CollectiveChatEvents.CLIENT_CHAT_RECEIVED.invoker().onClientChat(bound.chatType().value(), component, null);
 	}
 }
