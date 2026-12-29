@@ -19,6 +19,8 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.stats.Stat;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,10 +37,18 @@ public class FakePlayer extends ServerPlayer {
 	}
 
 	@Override
+	public void sendSystemMessage(@NotNull Component message, boolean overlay) {}
+
+	@Override
 	public void awardStat(@NotNull Stat stat, int amount) {}
 
-	public boolean isInvulnerableTo(@NotNull DamageSource source) {
+	@Override
+	public boolean isInvulnerableTo(@NotNull ServerLevel level, @NotNull DamageSource source) {
 		return true;
+	}
+
+	public boolean isInvulnerableTo(@NotNull DamageSource source) {
+		return isInvulnerableTo(level(), source);
 	}
 
 	@Override
@@ -205,7 +215,8 @@ public class FakePlayer extends ServerPlayer {
 		@Override
 		public void handleLockDifficulty(@NotNull ServerboundLockDifficultyPacket packet) {}
 
-		public void teleport(double x, double y, double z, float yaw, float pitch, Set<?> relativeSet) {}
+		@Override
+		public void teleport(@NotNull PositionMoveRotation destination, @NotNull Set<Relative> relatives) {}
 
 		@Override
 		public void ackBlockChangesUpTo(int sequence) {}
