@@ -51,7 +51,7 @@ public final class CollectiveEntityEvents {
 
 		for (CollectiveEntityEvents.Entity_Living_Damage callback : callbacks) {
 			damage = callback.onLivingDamageCalc(level, entity, damageSource, damage);
-			if (damage == 0) {
+			if (damage == 0 && damageAmount != 0) {
 				return 0;
 			}
 		}
