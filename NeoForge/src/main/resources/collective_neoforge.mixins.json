@@ -19,6 +19,7 @@
     "VillageSiegeMixin"
   ],
   "client": [
+    "ChatListenerMixin",
     "ChildContainerInvoker",
     "ClientLanguageInvoker",
     "ClientLanguageMixin",
