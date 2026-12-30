@@ -2,7 +2,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '6.0.24'
-    id 'org.spongepowered.mixin' version "0.7-SNAPSHOT" // mixin
+    id 'org.spongepowered.mixin' version "0.7.38" // mixin
 }
 
 base {
